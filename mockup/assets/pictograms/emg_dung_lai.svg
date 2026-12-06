@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none" role="img" aria-label="Biểu tượng Dừng lại">
+  <!-- Stop octagon -->
+  <polygon points="40,14 80,14 106,40 106,80 80,106 40,106 14,80 14,40" fill="#D64545" stroke="#7A1C1C" stroke-width="4" stroke-linejoin="round"/>
+  <!-- Bold open hand facing forward -->
+  <path d="M44 62 V38 C44 34, 50 34, 50 38 V55
+           M50 55 V32 C50 28, 57 28, 57 32 V54
+           M57 54 V33 C57 29, 64 29, 64 33 V55
+           M64 55 V40 C64 36, 71 36, 71 40 V64
+           C71 78, 63 87, 52 87 C42 87, 35 79, 35 68 V57 C35 53, 41 53, 41 57 V65"
+        fill="#FFFFFF" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="41" y="54" width="30" height="28" rx="12" fill="#FFFFFF"/>
+  <path d="M35 66 L44 58" stroke="#FFFFFF" stroke-width="8" stroke-linecap="round"/>
+  <!-- Subtle palm crease for clarity -->
+  <path d="M45 69 C51 66, 59 66, 65 69" stroke="#D64545" stroke-width="2.5" stroke-linecap="round"/>
+</svg>

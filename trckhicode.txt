@@ -1,0 +1,11 @@
+[NGỮ CẢNH BẮT BUỘC]
+Đọc lại `.agent/rules/aac-hard-rules.md`, `mvp_spec.md` và `colour.json` trước khi viết code. Tuân thủ tuyệt đối 3 luật cứng: Offline-first (IndexedDB), Less is more (không animation, ghim cố định Đau & Giúp con), và tối ưu Android cấu hình thấp (không cài thư viện nặng).
+
+[MỤC TIÊU TASK NÀY]
+- Tính năng cần làm: (Ví dụ: Dựng khung PWA + màn hình lưới giao tiếp 6/9 nút nạp dữ liệu từ colour.json)
+- Phạm vi file được tạo/sửa: (Ví dụ: Chỉ làm giao diện và tầng đọc dữ liệu, chưa làm chế độ VSD)
+
+[QUY TRÌNH BẮT BUỘC TRƯỚC KHI CODE]
+1. Liệt kê kế hoạch các file sẽ tạo và thư viện dự định dùng (nếu có).
+2. Xác nhận không vi phạm mục Out of Scope trong `mvp_spec.md`.
+3. Chờ tôi duyệt kế hoạch rồi mới bắt đầu viết code.

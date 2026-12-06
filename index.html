@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#2F855A">
+  <meta name="description" content="Khung PWA Offline-first & IndexedDB cho ứng dụng AAC Tiếng Việt (Chặng 1)">
+  <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png">
+  <link rel="apple-touch-icon" href="/icons/icon-192.png">
+  <title>Chặng 1 — Kiểm thử Khung PWA &amp; IndexedDB (AAC Tiếng Việt)</title>
+</head>
+<body>
+  <main class="container">
+    <header class="page-header">
+      <div class="badge">Chặng 1 · Khung PWA &amp; Dữ liệu Offline</div>
+      <h1>AAC Tiếng Việt — Trang Kiểm Thử Hệ Thống</h1>
+      <p class="subtitle">
+        Kiểm tra cài đặt PWA (Cache-First), nạp dữ liệu <code>IndexedDB</code> idempotent từ <code>colour.json</code> và hàm nén ảnh <code>compressImage()</code>.
+      </p>
+    </header>
+
+    <!-- 1. Trạng thái PWA / Offline & IndexedDB -->
+    <section class="panel" aria-labelledby="status-heading">
+      <div class="panel-head">
+        <h2 id="status-heading">1. Trạng thái PWA / Offline &amp; IndexedDB</h2>
+        <button type="button" id="reloadDbBtn" class="btn">Chạy lại seed &amp; đọc DB</button>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-box">
+          <div class="stat-label">Kết nối mạng</div>
+          <div class="stat-value" id="networkStatus">Đang kiểm tra...</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Trạng thái PWA / SW</div>
+          <div class="stat-value" id="swStatus">Đang kiểm tra...</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Tổng số thẻ (cards)</div>
+          <div class="stat-value" id="totalCardsCount">—</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Thẻ Tier 1 / Hồ sơ / Logs</div>
+          <div class="stat-value" id="dbBreakdown">—</div>
+        </div>
+      </div>
+
+      <p class="info-note" id="swDetail">Đang kiểm tra trạng thái Service Worker...</p>
+      <p class="info-note" id="seedResult">Đang nạp dữ liệu khởi tạo vào IndexedDB...</p>
+    </section>
+
+    <!-- 2. Kiểm thử hàm compressImage(file) -->
+    <section class="panel" aria-labelledby="compress-heading">
+      <div class="panel-head">
+        <h2 id="compress-heading">2. Kiểm thử nén ảnh client-side (<code>compressImage</code>)</h2>
+      </div>
+
+      <div class="compress-controls">
+        <label class="file-label" for="imageInput">
+          Chọn 1 ảnh bất kỳ từ máy để nén về tối đa 400×400px (&lt; 150KB):
+        </label>
+        <div class="compress-row">
+          <input type="file" id="imageInput" accept="image/*">
+          <select id="compressMode" aria-label="Chế độ resize ảnh">
+            <option value="contain" selected>Giữ tỷ lệ (tối đa 400×400px)</option>
+            <option value="cover">Crop vuông gọn (400×400px)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="compress-output" id="compressOutput" hidden>
+        <div class="compress-metrics" id="compressMetrics"></div>
+        <div class="compress-preview-wrap">
+          <img id="compressPreview" alt="Ảnh xem trước sau khi nén" class="compress-preview">
+        </div>
+      </div>
+      <p class="error-note" id="compressError" hidden></p>
+    </section>
+
+    <!-- 3. Danh sách thẻ tier: 1 đọc từ IndexedDB -->
+    <section class="panel" aria-labelledby="cards-heading">
+      <div class="panel-head">
+        <h2 id="cards-heading">3. Danh sách thẻ <code>tier: 1</code> đọc từ <code>IndexedDB</code></h2>
+        <span class="pill" id="tier1CountPill">0 thẻ</span>
+      </div>
+      <p class="info-note">
+        Ở Chặng 1 chưa đóng gói ảnh/âm thanh thật cho từng thẻ — các đường dẫn placeholder trong <code>colour.json</code> được hiển thị bằng khung dự phòng tĩnh gọn gàng (không gây lỗi 404).
+      </p>
+      <div class="cards-list" id="tier1List"></div>
+    </section>
+  </main>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
