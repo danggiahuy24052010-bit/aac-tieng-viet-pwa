@@ -7,10 +7,16 @@ import { exportBoardBackup, importBoardBackup } from '../utils/backupTransfer.js
  * - Tùy chọn kiểu Khóa trẻ em (Nhấn giữ 3 giây / Phép cộng 1 chữ số)
  * - Sao lưu cục bộ: Xuất bảng (Export JSON) & Nhập bảng (Import JSON)
  */
-export function createParentSettingsTab({ containerEl, onUpdateProfile, onBackupImported }) {
+export function createParentSettingsTab({
+  containerEl,
+  onUpdateProfile,
+  onBackupImported,
+  onOpenPractice
+}) {
   const vsdSceneGroup = containerEl.querySelector('#parentVsdSceneButtons');
   const gridSection = containerEl.querySelector('#parentGridSection');
   const vsdSection = containerEl.querySelector('#parentVsdSection');
+  const openPracticeBtn = containerEl.querySelector('#openPracticeModeBtn');
 
   const exportBtn = containerEl.querySelector('#exportBackupBtn');
   const importBtn = containerEl.querySelector('#importBackupBtn');
@@ -44,7 +50,7 @@ export function createParentSettingsTab({ containerEl, onUpdateProfile, onBackup
     const rawVal = btn.dataset.value;
 
     let value = rawVal;
-    if (key === 'gridSize') {
+    if (key === 'gridSize' || key === 'practiceChoices') {
       value = Number(rawVal);
     } else if (key === 'reducedMotion') {
       value = rawVal === 'true';
@@ -52,6 +58,12 @@ export function createParentSettingsTab({ containerEl, onUpdateProfile, onBackup
 
     onUpdateProfile({ [key]: value });
   });
+
+  if (openPracticeBtn) {
+    openPracticeBtn.addEventListener('click', () => {
+      onOpenPractice?.();
+    });
+  }
 
   exportBtn.addEventListener('click', async () => {
     exportBtn.disabled = true;

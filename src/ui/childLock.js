@@ -14,7 +14,6 @@ function generateAdditionChallenge() {
     }
   }
 
-  // Xáo trộn nhẹ 4 đáp án
   const list = Array.from(options);
   for (let i = list.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
@@ -25,13 +24,14 @@ function generateAdditionChallenge() {
 }
 
 /**
- * Khóa trẻ em ở nút ổ khóa góc trên phải:
+ * Khóa trẻ em cho một hoặc nhiều nút ổ khóa kín đáo (Bảng nói + Góc Tập đọc):
  * - Mặc định ('hold3s'): nhấn giữ liên tục đủ 3 giây mới mở Khu vực Phụ huynh.
  * - Tùy chọn ('math'): mở hộp thoại xác nhận phép cộng 1 chữ số đơn giản.
  */
 export function initChildLock({
   lockBtn,
   lockProgressEl,
+  lockButtons,
   mathModalEl,
   getLockMode,
   onUnlock
@@ -41,8 +41,16 @@ export function initChildLock({
   const mathFeedbackEl = mathModalEl.querySelector('#mathLockFeedback');
   const mathCancelBtn = mathModalEl.querySelector('#mathLockCancelBtn');
 
+  const targets =
+    Array.isArray(lockButtons) && lockButtons.length > 0
+      ? lockButtons.filter((item) => item && item.btn && item.progressEl)
+      : lockBtn && lockProgressEl
+        ? [{ btn: lockBtn, progressEl: lockProgressEl }]
+        : [];
+
   let holdStart = 0;
   let holdTimer = null;
+  let activeHoldTarget = null;
   let currentChallenge = null;
 
   function cancelHold() {
@@ -51,8 +59,11 @@ export function initChildLock({
       holdTimer = null;
     }
     holdStart = 0;
-    lockBtn.classList.remove('is-holding');
-    lockProgressEl.style.width = '0%';
+    if (activeHoldTarget) {
+      activeHoldTarget.btn.classList.remove('is-holding');
+      activeHoldTarget.progressEl.style.width = '0%';
+      activeHoldTarget = null;
+    }
   }
 
   function closeMathModal() {
@@ -92,35 +103,40 @@ export function initChildLock({
     mathModalEl.hidden = false;
   }
 
-  function handlePointerDown(ev) {
-    ev.preventDefault();
-    if (getLockMode() === 'math') {
-      openMathModal();
-      return;
-    }
+  targets.forEach((target) => {
+    const { btn, progressEl } = target;
 
-    cancelHold();
-    holdStart = Date.now();
-    lockBtn.classList.add('is-holding');
+    // Chặn bật menu ngữ cảnh khi giữ tay lâu trên Chrome Android
+    btn.addEventListener('contextmenu', (ev) => ev.preventDefault());
 
-    holdTimer = setInterval(() => {
-      const elapsed = Date.now() - holdStart;
-      const pct = Math.min(100, (elapsed / HOLD_DURATION_MS) * 100);
-      lockProgressEl.style.width = `${pct}%`;
-
-      if (elapsed >= HOLD_DURATION_MS) {
-        cancelHold();
-        onUnlock();
+    btn.addEventListener('pointerdown', (ev) => {
+      ev.preventDefault();
+      if (getLockMode() === 'math') {
+        openMathModal();
+        return;
       }
-    }, 50);
-  }
 
-  // Chặn bật menu ngữ cảnh khi giữ tay lâu trên Chrome Android
-  lockBtn.addEventListener('contextmenu', (ev) => ev.preventDefault());
-  lockBtn.addEventListener('pointerdown', handlePointerDown);
-  lockBtn.addEventListener('pointerup', cancelHold);
-  lockBtn.addEventListener('pointerleave', cancelHold);
-  lockBtn.addEventListener('pointercancel', cancelHold);
+      cancelHold();
+      activeHoldTarget = target;
+      holdStart = Date.now();
+      btn.classList.add('is-holding');
+
+      holdTimer = setInterval(() => {
+        const elapsed = Date.now() - holdStart;
+        const pct = Math.min(100, (elapsed / HOLD_DURATION_MS) * 100);
+        progressEl.style.width = `${pct}%`;
+
+        if (elapsed >= HOLD_DURATION_MS) {
+          cancelHold();
+          onUnlock();
+        }
+      }, 50);
+    });
+
+    btn.addEventListener('pointerup', cancelHold);
+    btn.addEventListener('pointerleave', cancelHold);
+    btn.addEventListener('pointercancel', cancelHold);
+  });
 
   if (mathCancelBtn) {
     mathCancelBtn.addEventListener('click', closeMathModal);
@@ -140,6 +156,20 @@ export function initChildLock({
 
   return {
     closeMathModal,
-    cancelHold
+    cancelHold,
+    syncTooltips(mode) {
+      const isMath = mode === 'math';
+      const title = isMath
+        ? 'Chạm để mở khóa bằng phép cộng đơn giản'
+        : 'Nhấn giữ 3 giây để mở Khu vực Phụ huynh';
+      const aria = isMath
+        ? 'Khu vực Phụ huynh, chạm để xác nhận phép cộng'
+        : 'Khu vực Phụ huynh, nhấn giữ 3 giây để mở';
+
+      targets.forEach(({ btn }) => {
+        btn.title = title;
+        btn.setAttribute('aria-label', aria);
+      });
+    }
   };
 }

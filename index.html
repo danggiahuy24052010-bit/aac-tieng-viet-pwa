@@ -105,8 +105,30 @@
           <div class="p-cards-list" id="parentCardsList"></div>
         </div>
 
-        <!-- TAB (b): CÀI ĐẶT BÉ + SAO LƯU CỤC BỘ -->
+        <!-- TAB (b): CÀI ĐẶT BÉ + GÓC TẬP ĐỌC + SAO LƯU CỤC BỘ -->
         <div class="parent-tab-panel" id="parentTabSettings" role="tabpanel" hidden>
+          <div class="settings-card">
+            <h2 class="section-subhead">Góc Tập đọc (Ghép hình – chữ)</h2>
+            <p class="section-desc">
+              Luyện ghép hình và mặt chữ tiếng Việt tĩnh lặng từ các từ quen thuộc bé hay bấm nhất (không ghi vào nhật ký giao tiếp).
+            </p>
+            <div class="setting-block">
+              <div class="setting-label">Hướng ghép</div>
+              <div class="opt-grid opt-2">
+                <button type="button" class="opt-btn" data-setting="practiceDirection" data-value="image_to_text">Nhìn hình → chọn chữ</button>
+                <button type="button" class="opt-btn" data-setting="practiceDirection" data-value="text_to_image">Nhìn chữ → chọn hình</button>
+              </div>
+            </div>
+            <div class="setting-block">
+              <div class="setting-label">Số đáp án mỗi câu</div>
+              <div class="opt-grid opt-2">
+                <button type="button" class="opt-btn" data-setting="practiceChoices" data-value="2">2 lựa chọn (Ít nhiễu)</button>
+                <button type="button" class="opt-btn" data-setting="practiceChoices" data-value="3">3 lựa chọn (Mở rộng)</button>
+              </div>
+            </div>
+            <button type="button" class="primary-btn full-btn" id="openPracticeModeBtn">Mở góc Tập đọc</button>
+          </div>
+
           <div class="settings-card">
             <div class="setting-block">
               <div class="setting-label">Chế độ giao tiếp của bé</div>
@@ -271,6 +293,72 @@
         <p class="editor-save-hint" id="editorSaveHint" hidden></p>
         <button type="button" class="editor-save-btn" id="editorSaveBtn">Lưu thẻ</button>
       </footer>
+    </div>
+  </section>
+
+  <!-- GÓC TẬP ĐỌC — GHÉP HÌNH VỚI CHỮ (CHẶNG 4) -->
+  <section class="practice-overlay font-medium" id="practiceView" hidden aria-label="Góc Tập đọc ghép hình với chữ">
+    <div class="practice-shell">
+      <header class="practice-topbar">
+        <button type="button" class="practice-back-btn" id="practiceBackBtn">← Bảng nói</button>
+
+        <div class="practice-progress" aria-live="polite">
+          <span class="practice-progress-text" id="practiceProgressText">Câu 1 / 5</span>
+          <div class="practice-dots" id="practiceProgressDots" aria-hidden="true"></div>
+        </div>
+
+        <button
+          type="button"
+          class="child-lock-btn"
+          id="practiceLockBtn"
+          aria-label="Khu vực Phụ huynh, nhấn giữ 3 giây để mở"
+          title="Nhấn giữ 3 giây để mở Khu vực Phụ huynh"
+        >
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <rect x="5" y="11" width="14" height="10" rx="2" stroke="currentColor" stroke-width="2"/>
+            <path d="M8 11V7.5C8 5.3 9.8 3.5 12 3.5C14.2 3.5 16 5.3 16 7.5V11" stroke="currentColor" stroke-width="2"/>
+          </svg>
+          <span class="lock-progress" id="practiceLockProgress"></span>
+        </button>
+      </header>
+
+      <!-- Trạng thái thiếu thẻ hợp lệ (< 2 thẻ có chữ) -->
+      <div class="practice-center-box" id="practiceEmptyState" hidden>
+        <div class="practice-notice-card">
+          <h2>Chưa đủ thẻ có chữ để tập đọc</h2>
+          <p id="practiceEmptyMsg"></p>
+          <button type="button" class="primary-btn full-btn" id="practiceEmptyBackBtn">Về bảng nói</button>
+        </div>
+      </div>
+
+      <!-- Nội dung câu hỏi đang tập -->
+      <div class="practice-body" id="practiceActiveBody">
+        <div class="practice-prompt-box" id="practicePromptBox">
+          <div class="practice-prompt-visual" id="practicePromptVisual"></div>
+          <div class="practice-paired-strip" id="practicePairedStrip" hidden aria-live="polite"></div>
+          <button type="button" class="practice-replay-btn" id="practiceReplayBtn">Nghe lại</button>
+        </div>
+
+        <div class="practice-choices cols-2" id="practiceChoicesGrid" aria-label="Các đáp án lựa chọn"></div>
+      </div>
+
+      <footer class="practice-footer" id="practiceFooter" hidden>
+        <button type="button" class="practice-next-btn" id="practiceNextBtn">Câu tiếp theo →</button>
+      </footer>
+
+      <!-- Màn hình kết thúc lượt 5 câu -->
+      <div class="practice-center-box" id="practiceDoneBody" hidden>
+        <div class="practice-done-card">
+          <div class="practice-done-badge" aria-hidden="true">✓</div>
+          <h2>Con đã ghép xong 5 từ!</h2>
+          <p class="practice-done-sub">Các từ bé vừa làm quen trong lượt này:</p>
+          <ul class="practice-done-words" id="practiceDoneWords"></ul>
+          <div class="practice-done-actions">
+            <button type="button" class="primary-btn full-btn" id="practiceAgainBtn">Tập thêm 5 câu</button>
+            <button type="button" class="secondary-btn full-btn" id="practiceDoneBackBtn">Về bảng nói</button>
+          </div>
+        </div>
+      </div>
     </div>
   </section>
 

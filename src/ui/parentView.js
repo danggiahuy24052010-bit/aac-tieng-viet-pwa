@@ -16,6 +16,7 @@ export function createParentView({
   onDeleteCard,
   onUpdateProfile,
   onBackupImported,
+  onOpenPractice,
   onClose
 }) {
   const exitBtn = overlayEl.querySelector('#parentExitBtn');
@@ -54,7 +55,15 @@ export function createParentView({
   const settingsTab = createParentSettingsTab({
     containerEl: panels.settings,
     onUpdateProfile,
-    onBackupImported
+    onBackupImported,
+    onOpenPractice() {
+      cardEditor.close();
+      cardsTab.cleanup();
+      logsTab.cleanup();
+      stopAudio();
+      overlayEl.hidden = true;
+      onOpenPractice?.();
+    }
   });
 
   const logsTab = createParentLogsTab({

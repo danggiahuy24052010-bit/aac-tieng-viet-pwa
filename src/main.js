@@ -17,6 +17,7 @@ import {
 } from './ui/vsdView.js';
 import { initChildLock } from './ui/childLock.js';
 import { createParentView } from './ui/parentView.js';
+import { createPracticeView } from './ui/practiceView.js';
 
 const TAP_LOCK_MS = 600;
 const MIN_HIGHLIGHT_MS = 650;
@@ -27,6 +28,8 @@ const speechStripEl = document.getElementById('speechStrip');
 const speechTextEl = document.getElementById('speechText');
 const childLockBtnEl = document.getElementById('childLockBtn');
 const lockProgressEl = document.getElementById('lockProgress');
+const practiceLockBtnEl = document.getElementById('practiceLockBtn');
+const practiceLockProgressEl = document.getElementById('practiceLockProgress');
 const mathLockModalEl = document.getElementById('mathLockModal');
 const childStageEl = document.getElementById('childStage');
 const pinnedRowEl = document.getElementById('pinnedRow');
@@ -45,6 +48,7 @@ const vsdElements = {
 
 const parentViewEl = document.getElementById('parentView');
 const cardEditorModalEl = document.getElementById('cardEditorModal');
+const practiceViewEl = document.getElementById('practiceView');
 
 const blobUrlManager = createBlobUrlManager();
 
@@ -71,16 +75,8 @@ function applyProfileClasses(profile) {
 
   appShellEl.classList.toggle('is-reduced-motion', Boolean(profile.reducedMotion));
 
-  const isMath = profile.childLockMode === 'math';
-  childLockBtnEl.title = isMath
-    ? 'Chạm để mở khóa bằng phép cộng đơn giản'
-    : 'Nhấn giữ 3 giây để mở Khu vực Phụ huynh';
-  childLockBtnEl.setAttribute(
-    'aria-label',
-    isMath
-      ? 'Khu vực Phụ huynh, chạm để xác nhận phép cộng'
-      : 'Khu vực Phụ huynh, nhấn giữ 3 giây để mở'
-  );
+  childLock.syncTooltips(profile.childLockMode || 'hold3s');
+  practiceView.syncProfile(profile);
 }
 
 function clearActiveVisuals() {
@@ -197,6 +193,24 @@ async function reloadFromDatabase() {
   allCards = cards;
 }
 
+async function loadPracticeData() {
+  await reloadFromDatabase();
+  const logs = await db.logs.toArray();
+  return {
+    cards: allCards,
+    logs,
+    profile: currentProfile
+  };
+}
+
+const practiceView = createPracticeView({
+  overlayEl: practiceViewEl,
+  onExitToBoard() {
+    renderChildScreen();
+  },
+  onRequestData: loadPracticeData
+});
+
 const parentView = createParentView({
   overlayEl: parentViewEl,
   editorModalEl: cardEditorModalEl,
@@ -241,17 +255,27 @@ const parentView = createParentView({
     renderChildScreen();
   },
 
+  async onOpenPractice() {
+    const data = await loadPracticeData();
+    practiceView.open(data);
+  },
+
   onClose() {
     renderChildScreen();
   }
 });
 
-initChildLock({
-  lockBtn: childLockBtnEl,
-  lockProgressEl,
+const childLock = initChildLock({
+  lockButtons: [
+    { btn: childLockBtnEl, progressEl: lockProgressEl },
+    { btn: practiceLockBtnEl, progressEl: practiceLockProgressEl }
+  ],
   mathModalEl: mathLockModalEl,
   getLockMode: () => currentProfile.childLockMode || 'hold3s',
   onUnlock() {
+    if (practiceView.isOpen()) {
+      practiceView.close({ notifyExit: false });
+    }
     parentView.open(allCards, currentProfile);
   }
 });
@@ -271,6 +295,7 @@ async function bootstrap() {
 }
 
 function cleanupResources() {
+  practiceView.cleanup();
   parentView.cleanup();
   stopAudio();
   blobUrlManager.revokeAll();
