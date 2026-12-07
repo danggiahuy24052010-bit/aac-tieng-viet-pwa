@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none" role="img" aria-label="Chơi nữa">
+  <rect x="20" y="62" width="32" height="32" rx="6" fill="#FDE6C4" stroke="#1B4D33" stroke-width="3.8"/>
+  <rect x="58" y="62" width="32" height="32" rx="6" fill="#D4EDDA" stroke="#1B4D33" stroke-width="3.8"/>
+  <rect x="39" y="28" width="32" height="32" rx="6" fill="#D6E8FA" stroke="#1B4D33" stroke-width="3.8"/>
+  <circle cx="92" cy="34" r="20" fill="#2F855A" stroke="#1B4D33" stroke-width="3.5"/>
+  <path d="M92 24 V44 M82 34 H102" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round"/>
+</svg>

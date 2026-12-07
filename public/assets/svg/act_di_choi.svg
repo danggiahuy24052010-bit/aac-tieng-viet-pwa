@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none" role="img" aria-label="Đi chơi">
+  <!-- Soft sky and grass -->
+  <rect x="14" y="16" width="92" height="88" rx="14" fill="#EDF5FD" stroke="#1B4D33" stroke-width="3.8"/>
+  <path d="M16 74 Q60 66, 104 74 V90 C104 98, 98 102, 92 102 H28 C22 102, 16 98, 16 90 Z" fill="#C6F0D4"/>
+  <!-- Sun -->
+  <circle cx="84" cy="36" r="11" fill="#FDE6C4" stroke="#D97706" stroke-width="3"/>
+  <!-- Park tree -->
+  <rect x="35" y="58" width="9" height="26" rx="3" fill="#B78A62" stroke="#1B4D33" stroke-width="2.8"/>
+  <circle cx="40" cy="48" r="17" fill="#9AE6B4" stroke="#1B4D33" stroke-width="3.2"/>
+  <!-- Path curving outward -->
+  <path d="M54 102 C58 86, 66 78, 76 72 C82 78, 80 88, 76 102 Z" fill="#FAFAF8" stroke="#1B4D33" stroke-width="2.8" stroke-linejoin="round"/>
+  <!-- Re-stroke outer frame cleanly -->
+  <rect x="14" y="16" width="92" height="88" rx="14" stroke="#1B4D33" stroke-width="3.8"/>
+</svg>

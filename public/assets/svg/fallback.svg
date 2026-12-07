@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none" role="img" aria-label="Biểu tượng mặc định">
+  <rect x="22" y="22" width="76" height="76" rx="16" fill="#F5F5F4" stroke="#5C5B55" stroke-width="4"/>
+  <circle cx="48" cy="48" r="9" fill="#DCDAD3" stroke="#5C5B55" stroke-width="3"/>
+  <path d="M28 84 L50 62 L66 76 L78 64 L92 84" stroke="#5C5B55" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

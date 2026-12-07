@@ -7,8 +7,21 @@ export const DEFAULT_PROFILE = Object.freeze({
   gridSize: 6,
   fontSize: 'medium',
   textMode: 'always',
-  reducedMotion: true
+  reducedMotion: false,
+  viewMode: 'grid',
+  activeVsdScene: 'ban_an'
 });
+
+/**
+ * Hợp nhất hồ sơ đọc từ IndexedDB với DEFAULT_PROFILE để tương thích ngược
+ * với máy đã seed dữ liệu từ Chặng 1 (tránh undefined ở các trường mới).
+ */
+export function normalizeProfile(savedProfile) {
+  return {
+    ...DEFAULT_PROFILE,
+    ...(savedProfile || {})
+  };
+}
 
 export const CATEGORIES_BY_ID = Object.freeze(
   colourData.categories.reduce((acc, cat) => {

@@ -1,221 +1,232 @@
 import './styles.css';
 import { db } from './db/schema.js';
-import { seedDatabase, CATEGORIES_BY_ID } from './db/seed.js';
-import { compressImage } from './utils/compressImage.js';
+import {
+  DEFAULT_PROFILE,
+  CATEGORIES_BY_ID,
+  normalizeProfile,
+  seedDatabase
+} from './db/seed.js';
 import { initPwaStatus } from './pwa/registerSW.js';
+import { createBlobUrlManager } from './utils/blobUrlManager.js';
+import { playCardAudio, preloadCardsAudio, stopAudio } from './utils/audioPlayer.js';
+import { renderPinnedRow, renderGridBoard } from './ui/gridView.js';
+import {
+  renderVsdBoard,
+  highlightVsdReadout,
+  clearVsdReadoutHighlight
+} from './ui/vsdView.js';
+import { initQuickSettings } from './ui/quickSettings.js';
 
-const networkStatusEl = document.getElementById('networkStatus');
-const swStatusEl = document.getElementById('swStatus');
-const swDetailEl = document.getElementById('swDetail');
-const totalCardsCountEl = document.getElementById('totalCardsCount');
-const dbBreakdownEl = document.getElementById('dbBreakdown');
-const seedResultEl = document.getElementById('seedResult');
-const tier1CountPillEl = document.getElementById('tier1CountPill');
-const tier1ListEl = document.getElementById('tier1List');
-const reloadDbBtnEl = document.getElementById('reloadDbBtn');
+const TAP_LOCK_MS = 600;
+const MIN_HIGHLIGHT_MS = 650;
 
-const imageInputEl = document.getElementById('imageInput');
-const compressModeEl = document.getElementById('compressMode');
-const compressOutputEl = document.getElementById('compressOutput');
-const compressMetricsEl = document.getElementById('compressMetrics');
-const compressPreviewEl = document.getElementById('compressPreview');
-const compressErrorEl = document.getElementById('compressError');
+const appShellEl = document.getElementById('appShell');
+const speechStripEl = document.getElementById('speechStrip');
+const speechTextEl = document.getElementById('speechText');
+const childLockBtnEl = document.getElementById('childLockBtn');
+const lockProgressEl = document.getElementById('lockProgress');
+const childStageEl = document.getElementById('childStage');
+const pinnedRowEl = document.getElementById('pinnedRow');
+const gridBoardEl = document.getElementById('gridBoard');
+const vsdBoardEl = document.getElementById('vsdBoard');
 
-let currentPreviewUrl = null;
-let lastSelectedFile = null;
+const vsdElements = {
+  viewportEl: document.getElementById('vsdViewport'),
+  stageEl: document.getElementById('vsdStage'),
+  photoEl: document.getElementById('vsdPhoto'),
+  hotspotsEl: document.getElementById('vsdHotspots'),
+  readoutEl: document.getElementById('vsdReadout'),
+  readoutWordEl: document.getElementById('vsdReadoutWord'),
+  readoutSubEl: document.getElementById('vsdReadoutSub')
+};
 
-function formatKB(bytes) {
-  return (bytes / 1024).toFixed(1) + ' KB';
+const quickSettingsModalEl = document.getElementById('quickSettingsModal');
+const closeQuickSettingsBtnEl = document.getElementById('closeQuickSettingsBtn');
+
+const blobUrlManager = createBlobUrlManager();
+
+let currentProfile = { ...DEFAULT_PROFILE };
+let allCards = [];
+let isTapLocked = false;
+let tapLockTimer = null;
+let highlightClearTimer = null;
+let activeTriggerEl = null;
+let activeTapToken = 0;
+
+function applyProfileClasses(profile) {
+  appShellEl.classList.remove('font-small', 'font-medium', 'font-large');
+  const fontKey = ['small', 'medium', 'large'].includes(profile.fontSize)
+    ? profile.fontSize
+    : 'medium';
+  appShellEl.classList.add(`font-${fontKey}`);
+
+  appShellEl.classList.remove('text-always', 'text-ontap', 'text-hidden');
+  const textKey = ['always', 'ontap', 'hidden'].includes(profile.textMode)
+    ? profile.textMode
+    : 'always';
+  appShellEl.classList.add(`text-${textKey}`);
+
+  appShellEl.classList.toggle('is-reduced-motion', Boolean(profile.reducedMotion));
 }
 
-function revokeCurrentPreview() {
-  if (currentPreviewUrl) {
-    URL.revokeObjectURL(currentPreviewUrl);
-    currentPreviewUrl = null;
+function clearActiveVisuals() {
+  if (highlightClearTimer) {
+    clearTimeout(highlightClearTimer);
+    highlightClearTimer = null;
   }
+  if (activeTriggerEl) {
+    activeTriggerEl.classList.remove('is-active');
+    activeTriggerEl = null;
+  }
+  speechStripEl.classList.remove('is-speaking');
+  clearVsdReadoutHighlight(vsdElements);
 }
 
-function getBlobImageDimensions(blob) {
-  return new Promise((resolve) => {
-    const url = URL.createObjectURL(blob);
-    const img = new Image();
-    img.onload = () => {
-      const dims = { width: img.naturalWidth, height: img.naturalHeight };
-      URL.revokeObjectURL(url);
-      resolve(dims);
-    };
-    img.onerror = () => {
-      URL.revokeObjectURL(url);
-      resolve({ width: 0, height: 0 });
-    };
-    img.src = url;
+function logCardTapInBackground(profileId, cardId) {
+  // Ghi nền không chặn UI, không gây trễ chạm-ra-tiếng
+  db.logs
+    .add({
+      profileId,
+      cardId,
+      timestamp: Date.now()
+    })
+    .catch(() => {});
+}
+
+function handleCardTap(card, triggerEl, { isVsd }) {
+  // Khóa chạm chống spam 600ms (Hard Rule 3.2)
+  if (isTapLocked) return;
+
+  isTapLocked = true;
+  childStageEl.classList.add('is-tap-locked');
+  clearTimeout(tapLockTimer);
+  tapLockTimer = setTimeout(() => {
+    isTapLocked = false;
+    childStageEl.classList.remove('is-tap-locked');
+  }, TAP_LOCK_MS);
+
+  clearActiveVisuals();
+
+  const tapToken = ++activeTapToken;
+  const startedAt = performance.now();
+  const cat = CATEGORIES_BY_ID[card.category] || {
+    bg_hex: '#EEF8F2',
+    border_hex: '#2F855A',
+    text_hex: '#1B4D33'
+  };
+
+  // Phản hồi tĩnh ngay lập tức: viền thẻ đậm + tô sáng nền chữ
+  activeTriggerEl = triggerEl;
+  triggerEl.classList.add('is-active');
+
+  speechStripEl.style.setProperty('--speak-bg', cat.bg_hex);
+  speechStripEl.style.setProperty('--speak-border', cat.border_hex);
+  speechStripEl.style.setProperty('--speak-text', cat.text_hex);
+  speechStripEl.classList.add('is-speaking');
+  speechTextEl.textContent = card.spokenText || card.text;
+
+  if (currentProfile.viewMode === 'vsd' || isVsd) {
+    highlightVsdReadout(vsdElements, card);
+  }
+
+  // Ghi log nền vào IndexedDB (không await)
+  logCardTapInBackground(currentProfile.id, card.id);
+
+  // Phát âm thanh theo thứ tự ưu tiên 1 -> 2 -> 3
+  playCardAudio(card, () => {
+    if (tapToken !== activeTapToken) return;
+    const elapsed = performance.now() - startedAt;
+    const remain = Math.max(0, MIN_HIGHLIGHT_MS - elapsed);
+    highlightClearTimer = setTimeout(() => {
+      if (tapToken !== activeTapToken) return;
+      if (activeTriggerEl === triggerEl) {
+        triggerEl.classList.remove('is-active');
+        activeTriggerEl = null;
+      }
+      speechStripEl.classList.remove('is-speaking');
+    }, remain);
+  }).catch(() => {});
+}
+
+function renderScreen() {
+  // Giải phóng toàn bộ Blob URL cũ trước khi render lại DOM (Hard Rule 3.3)
+  blobUrlManager.revokeAll();
+  clearActiveVisuals();
+  applyProfileClasses(currentProfile);
+
+  const pinnedCards = renderPinnedRow(pinnedRowEl, allCards, {
+    blobUrlManager,
+    onCardTap: handleCardTap
   });
+
+  const isVsd = currentProfile.viewMode === 'vsd';
+  gridBoardEl.hidden = isVsd;
+  vsdBoardEl.hidden = !isVsd;
+
+  let activeCards = [];
+  if (isVsd) {
+    // Không render thẻ lưới ẩn để giữ DOM phẳng tối giản trên Android 2-3GB
+    gridBoardEl.textContent = '';
+    activeCards = renderVsdBoard(vsdElements, allCards, currentProfile, {
+      onCardTap: handleCardTap
+    });
+  } else {
+    vsdElements.hotspotsEl.textContent = '';
+    activeCards = renderGridBoard(gridBoardEl, allCards, currentProfile, {
+      blobUrlManager,
+      onCardTap: handleCardTap
+    });
+  }
+
+  preloadCardsAudio([...pinnedCards, ...activeCards]);
 }
 
-function renderTier1Cards(cards) {
-  tier1ListEl.textContent = '';
-  tier1CountPillEl.textContent = `${cards.length} thẻ`;
+const quickSettings = initQuickSettings({
+  lockBtn: childLockBtnEl,
+  lockProgressEl,
+  modalEl: quickSettingsModalEl,
+  closeBtn: closeQuickSettingsBtnEl,
+  async onUpdateProfile(patch) {
+    currentProfile = normalizeProfile({ ...currentProfile, ...patch });
+    quickSettings.sync(currentProfile);
+    renderScreen();
 
-  const fragment = document.createDocumentFragment();
-
-  cards.forEach((card) => {
-    const cat = CATEGORIES_BY_ID[card.category] || {
-      name: card.category,
-      bg_hex: '#FAFAF8',
-      border_hex: '#DCDAD3',
-      text_hex: '#222220'
-    };
-
-    const item = document.createElement('article');
-    item.className = 'card-item';
-    item.style.setProperty('--c-bg', cat.bg_hex);
-    item.style.setProperty('--c-border', cat.border_hex);
-    item.style.setProperty('--c-text', cat.text_hex);
-
-    const top = document.createElement('div');
-    top.className = 'card-top';
-
-    const title = document.createElement('div');
-    title.className = 'card-title';
-    title.textContent = `#${card.priority} ${card.text}`;
-
-    const tags = document.createElement('div');
-    tags.className = 'card-tags';
-
-    if (card.pinned) {
-      const pinTag = document.createElement('span');
-      pinTag.className = 'tag tag-pinned';
-      pinTag.textContent = 'Ghim';
-      tags.appendChild(pinTag);
+    try {
+      await db.profiles.put({ ...currentProfile });
+    } catch (_err) {
+      // Giữ trạng thái hiện tại trên giao diện nếu lưu nền gặp lỗi nhất thời
     }
+  }
+});
 
-    const typeTag = document.createElement('span');
-    typeTag.className = 'tag';
-    typeTag.textContent = card.visualType === 'real_photo' ? 'Ảnh thật' : 'Biểu tượng';
-    tags.appendChild(typeTag);
+async function bootstrap() {
+  initPwaStatus(() => {});
 
-    top.appendChild(title);
-    top.appendChild(tags);
-
-    const spoken = document.createElement('div');
-    spoken.className = 'card-spoken';
-    spoken.textContent = `Câu đọc: "${card.spokenText}"`;
-
-    // Fallback tĩnh gọn gàng cho Chặng 1 (chưa tải file ảnh/âm thanh placeholder thật)
-    const fallback = document.createElement('div');
-    fallback.className = 'card-fallback';
-    const hasCustomImg = card.imageBlob instanceof Blob;
-    const hasCustomAudio = card.audioBlob instanceof Blob;
-    fallback.textContent =
-      `Ảnh: ${hasCustomImg ? 'Blob tùy chỉnh' : `chưa có file (${card.imageUrl || 'trống'})`} · ` +
-      `Âm thanh: ${hasCustomAudio ? 'Blob ghi âm' : 'chờ Chặng 2'}`;
-
-    item.appendChild(top);
-    item.appendChild(spoken);
-    item.appendChild(fallback);
-    fragment.appendChild(item);
-  });
-
-  tier1ListEl.appendChild(fragment);
-}
-
-async function loadAndRenderDatabase() {
   try {
-    const seedInfo = await seedDatabase();
-    const [totalCards, profileCount, logCount, tier1Cards] = await Promise.all([
-      db.cards.count(),
-      db.profiles.count(),
-      db.logs.count(),
-      db.cards.where('tier').equals(1).sortBy('priority')
+    await seedDatabase();
+    const [savedProfile, cards] = await Promise.all([
+      db.profiles.get(DEFAULT_PROFILE.id),
+      db.cards.toArray()
     ]);
 
-    totalCardsCountEl.textContent = `${totalCards} thẻ`;
-    dbBreakdownEl.textContent = `${tier1Cards.length} Tier 1 · ${profileCount} hồ sơ · ${logCount} logs`;
+    currentProfile = normalizeProfile(savedProfile);
+    allCards = cards;
 
-    if (seedInfo.addedCards > 0 || seedInfo.addedProfile) {
-      seedResultEl.textContent =
-        `seedDatabase(): đã nạp mới ${seedInfo.addedCards} thẻ và ${seedInfo.addedProfile ? '1 hồ sơ mặc định' : '0 hồ sơ'} vào IndexedDB.`;
-    } else {
-      seedResultEl.textContent =
-        `seedDatabase(): dữ liệu đã tồn tại (thêm mới 0 thẻ — xác nhận idempotent, không ghi đè dữ liệu cũ).`;
-    }
-
-    renderTier1Cards(tier1Cards);
+    quickSettings.sync(currentProfile);
+    renderScreen();
   } catch (err) {
-    seedResultEl.textContent = `Lỗi IndexedDB: ${err instanceof Error ? err.message : String(err)}`;
+    speechTextEl.textContent = `Không thể nạp dữ liệu cục bộ: ${
+      err instanceof Error ? err.message : String(err)
+    }`;
   }
 }
 
-async function runCompressionTest(file) {
-  if (!file) return;
-  lastSelectedFile = file;
-  compressErrorEl.hidden = true;
-
-  try {
-    const mode = compressModeEl.value;
-    const started = performance.now();
-    const compressedBlob = await compressImage(file, {
-      maxSize: 400,
-      quality: 0.78,
-      mode
-    });
-    const elapsedMs = Math.round(performance.now() - started);
-    const dims = await getBlobImageDimensions(compressedBlob);
-
-    const savedPct = file.size > 0
-      ? Math.round((1 - compressedBlob.size / file.size) * 100)
-      : 0;
-    const withinLimit = compressedBlob.size <= 150 * 1024;
-
-    compressMetricsEl.textContent = '';
-    const lines = [
-      `File gốc: ${file.name} (${formatKB(file.size)})`,
-      `Sau khi nén: ${formatKB(compressedBlob.size)} (${savedPct >= 0 ? `giảm ${savedPct}%` : `tăng ${Math.abs(savedPct)}%`})`,
-      `Kích thước xuất: ${dims.width}×${dims.height}px · Định dạng: ${compressedBlob.type}`,
-      `Mục tiêu < 150KB: ${withinLimit ? 'ĐẠT' : 'VƯỢT NGƯỠNG'} · Thời gian xử lý: ${elapsedMs}ms`
-    ];
-    lines.forEach((line) => {
-      const p = document.createElement('p');
-      p.textContent = line;
-      compressMetricsEl.appendChild(p);
-    });
-
-    revokeCurrentPreview();
-    currentPreviewUrl = URL.createObjectURL(compressedBlob);
-    compressPreviewEl.src = currentPreviewUrl;
-    compressOutputEl.hidden = false;
-  } catch (err) {
-    compressOutputEl.hidden = true;
-    compressErrorEl.textContent = `Lỗi nén ảnh: ${err instanceof Error ? err.message : String(err)}`;
-    compressErrorEl.hidden = false;
-  }
+function cleanupResources() {
+  stopAudio();
+  blobUrlManager.revokeAll();
 }
 
-// Khởi chạy trạng thái PWA & mạng
-initPwaStatus(({ swState, swDetail, isOnline }) => {
-  networkStatusEl.textContent = isOnline ? 'Trực tuyến (Online)' : 'Ngoại tuyến (Offline)';
-  swStatusEl.textContent = swState;
-  swDetailEl.textContent = swDetail;
-});
+window.addEventListener('pagehide', cleanupResources);
+window.addEventListener('beforeunload', cleanupResources);
 
-reloadDbBtnEl.addEventListener('click', () => {
-  loadAndRenderDatabase();
-});
-
-imageInputEl.addEventListener('change', (ev) => {
-  const file = ev.target.files && ev.target.files[0];
-  if (file) {
-    runCompressionTest(file);
-  }
-});
-
-compressModeEl.addEventListener('change', () => {
-  if (lastSelectedFile) {
-    runCompressionTest(lastSelectedFile);
-  }
-});
-
-window.addEventListener('beforeunload', revokeCurrentPreview);
-
-// Nạp IndexedDB lần đầu
-loadAndRenderDatabase();
+bootstrap();

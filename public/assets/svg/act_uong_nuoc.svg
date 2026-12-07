@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none" role="img" aria-label="Uống nước">
+  <!-- Glass body -->
+  <path d="M32 24 H88 L81 98 C80.5 103, 76.5 106, 71.5 106 H48.5 C43.5 106, 39.5 103, 39 98 L32 24 Z" fill="#FFFFFF" stroke="#1B4D33" stroke-width="4" stroke-linejoin="round"/>
+  <!-- Water inside glass -->
+  <path d="M36 52 C44 48, 52 55, 60 52 C68 49, 76 55, 84 52 L80.5 96 C80 100, 77 102, 72 102 H48 C43 102, 40 100, 39.5 96 L36 52 Z" fill="#BFE3FA" stroke="#2B6CB0" stroke-width="3" stroke-linejoin="round"/>
+  <!-- Top rim -->
+  <ellipse cx="60" cy="24" rx="28" ry="6" fill="#EEF8F2" stroke="#1B4D33" stroke-width="3.5"/>
+  <!-- Water droplet accent -->
+  <path d="M96 34 C96 34, 105 46, 105 52 C105 57, 101 61, 96 61 C91 61, 87 57, 87 52 C87 46, 96 34, 96 34 Z" fill="#BFE3FA" stroke="#2B6CB0" stroke-width="3" stroke-linejoin="round"/>
+</svg>

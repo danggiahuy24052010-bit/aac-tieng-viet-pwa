@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none" role="img" aria-label="Đồ chơi">
+  <!-- Toy car body -->
+  <path d="M20 76 V64 C20 58, 25 54, 32 54 H42 L52 38 H78 L88 54 H96 C101 54, 104 58, 104 64 V76 C104 80, 101 82, 96 82 H26 C22 82, 20 80, 20 76 Z" fill="#FDE6C4" stroke="#7C3F00" stroke-width="4" stroke-linejoin="round"/>
+  <!-- Windows -->
+  <path d="M55 44 H74 L81 54 H48 L55 44 Z" fill="#EDF5FD" stroke="#7C3F00" stroke-width="3" stroke-linejoin="round"/>
+  <!-- Wheels -->
+  <circle cx="40" cy="84" r="13" fill="#FFFFFF" stroke="#7C3F00" stroke-width="4"/>
+  <circle cx="40" cy="84" r="5" fill="#D97706"/>
+  <circle cx="84" cy="84" r="13" fill="#FFFFFF" stroke="#7C3F00" stroke-width="4"/>
+  <circle cx="84" cy="84" r="5" fill="#D97706"/>
+  <!-- Small wooden block on top-left -->
+  <rect x="20" y="24" width="22" height="22" rx="4" fill="#D4EDDA" stroke="#7C3F00" stroke-width="3.2"/>
+</svg>

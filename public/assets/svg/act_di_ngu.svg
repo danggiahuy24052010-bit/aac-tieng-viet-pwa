@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none" role="img" aria-label="Đi ngủ">
+  <!-- Calm crescent moon -->
+  <path d="M84 20 C75 23, 73 35, 81 42 C87 47, 96 46, 100 41 C92 42, 85 37, 84 29 C83 25, 84 22, 84 20 Z" fill="#FDE6C4" stroke="#1B4D33" stroke-width="3" stroke-linejoin="round"/>
+  <!-- Headboard & bed legs -->
+  <path d="M18 44 V96 M102 64 V96" stroke="#1B4D33" stroke-width="4.5" stroke-linecap="round"/>
+  <!-- Mattress -->
+  <rect x="18" y="68" width="84" height="16" rx="4" fill="#FFFFFF" stroke="#1B4D33" stroke-width="3.8"/>
+  <!-- Pillow -->
+  <rect x="24" y="54" width="24" height="14" rx="6" fill="#FEF5E7" stroke="#1B4D33" stroke-width="3.2"/>
+  <!-- Cozy blanket -->
+  <path d="M46 68 C46 58, 56 54, 72 54 H96 C100 54, 102 58, 102 64 V84 H46 Z" fill="#C6F0D4" stroke="#1B4D33" stroke-width="3.8" stroke-linejoin="round"/>
+</svg>

@@ -1,20 +1,28 @@
 /* ==========================================================================
-   CHẶNG 1 — TRANG KIỂM THỬ PWA & INDEXEDDB
-   Tuân thủ Hard Rules:
-   - Nền trắng ngà dịu mắt (#FAFAF8), bề mặt (#F5F5F4)
-   - Không CDN / Không Google Fonts
-   - Không animation / Không transition động thừa / Không glassmorphism
+   CHẶNG 2 — GIAO DIỆN TRẺ EM (GRID + VSD)
+   Tuân thủ tuyệt đối Hard Rules:
+   - Offline-first: dùng font hệ thống, không tải Google Fonts / CDN
+   - Less is more: nền #FAFAF8, màu pastel colour.json, khoảng cách >= 12px
+   - Không animation động thừa, không glassmorphism, không đổ bóng phức tạp
+   - Phản hồi chạm tĩnh: viền thẻ đậm lên + tô sáng nền chữ
    ========================================================================== */
 
 :root {
   --bg-main: #FAFAF8;
   --bg-surface: #F5F5F4;
-  --border-color: #DCDAD3;
+  --border-neutral: #DCDAD3;
   --text-main: #222220;
   --text-muted: #5C5B55;
-  --accent-green: #2F855A;
-  --accent-green-bg: #EEF8F2;
-  --accent-green-text: #1B4D33;
+
+  --grid-gap: 12px;
+  --card-radius: 14px;
+  --pinned-height: 70px;
+
+  --label-size: 18px;
+  --label-size-compact: 14px;
+  --pinned-label-size: 17px;
+  --vsd-word-size: 22px;
+
   --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 }
 
@@ -22,287 +30,749 @@
 *::before,
 *::after {
   box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
 }
 
 html,
 body {
   margin: 0;
   padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
   background-color: var(--bg-main);
   color: var(--text-main);
   font-family: var(--font-sans);
-  line-height: 1.45;
+  line-height: 1.3;
+  overscroll-behavior: none;
 }
 
-code {
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: 0.9em;
-  background-color: #ECEAE4;
-  padding: 1px 5px;
-  border-radius: 4px;
+button {
+  font-family: inherit;
+  cursor: pointer;
 }
 
 [hidden] {
   display: none !important;
 }
 
-.container {
-  max-width: 920px;
+/* Chế độ giảm kích thích tối đa: giữ giao diện tĩnh tuyệt đối */
+.is-reduced-motion,
+.is-reduced-motion * {
+  transition: none !important;
+}
+
+/* Cỡ chữ tùy chỉnh theo hồ sơ trẻ (profiles.fontSize) */
+.font-small {
+  --label-size: 15px;
+  --label-size-compact: 12.5px;
+  --pinned-label-size: 15px;
+  --vsd-word-size: 19px;
+}
+
+.font-medium {
+  --label-size: 18px;
+  --label-size-compact: 14px;
+  --pinned-label-size: 17px;
+  --vsd-word-size: 22px;
+}
+
+.font-large {
+  --label-size: 21px;
+  --label-size-compact: 16px;
+  --pinned-label-size: 19px;
+  --vsd-word-size: 26px;
+}
+
+/* ==========================================================================
+   KHUNG TOÀN MÀN HÌNH 100dvh (TỐI ƯU ĐIỆN THOẠI DỌC 6 INCH)
+   ========================================================================== */
+
+.app-shell {
+  width: 100%;
+  max-width: 720px;
+  height: 100vh;
+  height: 100dvh;
   margin: 0 auto;
-  padding: 20px 16px 40px;
-}
-
-.page-header {
-  margin-bottom: 20px;
-}
-
-.badge {
-  display: inline-block;
-  font-size: 12px;
-  font-weight: 700;
-  color: var(--accent-green-text);
-  background-color: var(--accent-green-bg);
-  border: 1.5px solid var(--accent-green);
-  border-radius: 999px;
-  padding: 3px 10px;
-  margin-bottom: 8px;
-}
-
-.page-header h1 {
-  margin: 0 0 6px;
-  font-size: 22px;
-  font-weight: 800;
-}
-
-.subtitle {
-  margin: 0;
-  font-size: 14px;
-  color: var(--text-muted);
-}
-
-.panel {
-  background-color: var(--bg-surface);
-  border: 1.5px solid var(--border-color);
-  border-radius: 12px;
-  padding: 16px;
-  margin-bottom: 16px;
-}
-
-.panel-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  flex-wrap: wrap;
-  margin-bottom: 12px;
-}
-
-.panel-head h2 {
-  margin: 0;
-  font-size: 16px;
-  font-weight: 800;
-}
-
-.btn {
-  padding: 8px 12px;
-  font-family: inherit;
-  font-size: 13px;
-  font-weight: 700;
-  color: var(--accent-green-text);
-  background-color: var(--accent-green-bg);
-  border: 1.5px solid var(--accent-green);
-  border-radius: 8px;
-  cursor: pointer;
-}
-
-.pill {
-  font-size: 12.5px;
-  font-weight: 700;
-  padding: 3px 10px;
-  border-radius: 999px;
-  background-color: var(--bg-main);
-  border: 1.5px solid var(--border-color);
-}
-
-.stats-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
-  gap: 12px;
-  margin-bottom: 12px;
-}
-
-.stat-box {
-  background-color: var(--bg-main);
-  border: 1.5px solid var(--border-color);
-  border-radius: 10px;
-  padding: 10px 12px;
-}
-
-.stat-label {
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--text-muted);
-  margin-bottom: 4px;
-}
-
-.stat-value {
-  font-size: 15px;
-  font-weight: 800;
-  color: var(--text-main);
-}
-
-.info-note {
-  margin: 6px 0 0;
-  font-size: 13px;
-  color: var(--text-muted);
-}
-
-.error-note {
-  margin: 10px 0 0;
-  padding: 8px 10px;
-  font-size: 13px;
-  font-weight: 700;
-  color: #7A1C1C;
-  background-color: #FDF0F0;
-  border: 1.5px solid #D64545;
-  border-radius: 8px;
-}
-
-/* Kiểm thử nén ảnh */
-.compress-controls {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  background-color: var(--bg-main);
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
 }
 
-.file-label {
-  font-size: 13.5px;
-  font-weight: 600;
-}
-
-.compress-row {
+.child-topbar {
+  flex-shrink: 0;
   display: flex;
-  flex-wrap: wrap;
+  align-items: center;
   gap: 10px;
-  align-items: center;
-}
-
-.compress-row input[type="file"],
-.compress-row select {
-  font-family: inherit;
-  font-size: 13.5px;
-  padding: 8px 10px;
-  background-color: var(--bg-main);
-  border: 1.5px solid var(--border-color);
-  border-radius: 8px;
-  color: var(--text-main);
-}
-
-.compress-output {
-  margin-top: 14px;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 16px;
-  align-items: flex-start;
-  background-color: var(--bg-main);
-  border: 1.5px solid var(--border-color);
-  border-radius: 10px;
-  padding: 12px;
-}
-
-.compress-metrics {
-  flex: 1;
-  min-width: 220px;
-  font-size: 13.5px;
-}
-
-.compress-metrics p {
-  margin: 0 0 6px;
-}
-
-.compress-preview-wrap {
-  width: 140px;
-  height: 140px;
-  border: 1.5px solid var(--border-color);
-  border-radius: 8px;
+  padding: 8px var(--grid-gap);
   background-color: var(--bg-surface);
+  border-bottom: 1px solid var(--border-neutral);
+}
+
+.speech-strip {
+  flex: 1;
+  min-width: 0;
   display: flex;
   align-items: center;
-  justify-content: center;
-  overflow: hidden;
+  gap: 8px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  background-color: var(--bg-main);
+  border: 1.5px solid var(--border-neutral);
+  color: var(--text-muted);
+  transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease;
+}
+
+.speech-strip.is-speaking {
+  background-color: var(--speak-bg, #EEF8F2);
+  border-color: var(--speak-border, #2F855A);
+  color: var(--speak-text, #1B4D33);
+}
+
+.speech-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: var(--border-neutral);
   flex-shrink: 0;
 }
 
-.compress-preview {
-  max-width: 100%;
-  max-height: 100%;
-  display: block;
+.speech-strip.is-speaking .speech-dot {
+  background-color: var(--speak-border, #2F855A);
 }
 
-/* Danh sách thẻ tier: 1 */
-.cards-list {
-  margin-top: 12px;
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-  gap: 12px;
+.speech-text {
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
-.card-item {
-  background-color: var(--c-bg, #FAFAF8);
-  border: 2.5px solid var(--c-border, #DCDAD3);
-  border-radius: 12px;
-  padding: 12px;
-  color: var(--c-text, #222220);
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.card-top {
+/* Nút khóa trẻ em kín đáo ở góc trên phải (nhấn giữ 3 giây) */
+.child-lock-btn {
+  position: relative;
+  width: 38px;
+  height: 36px;
+  flex-shrink: 0;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 8px;
+  justify-content: center;
+  padding: 0;
+  border-radius: 10px;
+  border: 1.5px solid var(--border-neutral);
+  background-color: var(--bg-main);
+  color: #84827A;
+  overflow: hidden;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
 }
 
-.card-title {
-  font-size: 16px;
-  font-weight: 800;
+.child-lock-btn.is-holding {
+  border-color: var(--text-main);
+  color: var(--text-main);
 }
 
-.card-tags {
+.lock-progress {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 4px;
+  width: 0%;
+  background-color: #2F855A;
+}
+
+/* ==========================================================================
+   VÙNG GIAO TIẾP CHÍNH (2 NÚT GHIM CỐ ĐỊNH + LƯỚI HOẶC VSD)
+   ========================================================================== */
+
+.child-stage {
+  flex: 1;
+  min-height: 0;
   display: flex;
-  gap: 6px;
-  flex-wrap: wrap;
+  flex-direction: column;
+  gap: var(--grid-gap);
+  padding: var(--grid-gap);
+  overflow: hidden;
 }
 
-.tag {
-  font-size: 11px;
-  font-weight: 700;
-  padding: 2px 7px;
-  border-radius: 6px;
-  border: 1.5px solid var(--c-border, #DCDAD3);
-  background-color: #FAFAF8;
+/* Hàng ghim cố định 2 nút khẩn cấp: luôn giữ đúng 2 cột trên cùng */
+.pinned-row {
+  flex-shrink: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--grid-gap);
+}
+
+.aac-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: space-between;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  background-color: var(--c-bg, #FAFAF8);
+  border: 3px solid var(--c-border, #2F855A);
+  border-radius: var(--card-radius);
   color: var(--c-text, #222220);
+  text-align: center;
+  overflow: hidden;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  transition: background-color 120ms ease, border-color 120ms ease;
 }
 
-.tag-pinned {
+/* Phản hồi tĩnh khi chạm: viền đậm lên rõ ràng + tô sáng nền chữ */
+.aac-card.is-active {
+  border-width: 5px;
+  outline: 3px solid var(--c-border);
+  outline-offset: -1px;
+}
+
+.aac-card.is-active .card-label {
   background-color: var(--c-border);
   color: #FFFFFF;
 }
 
-.card-spoken {
-  font-size: 13.5px;
-  font-weight: 600;
+/* Kiểu dáng cố định cho 2 nút ghim khẩn cấp (Đau, Giúp con) */
+.aac-card.is-pinned {
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  height: var(--pinned-height);
+  padding: 6px 10px;
+  gap: 8px;
 }
 
-.card-fallback {
-  margin-top: 2px;
+.aac-card.is-pinned .card-media {
+  width: 48px;
+  height: 48px;
+  flex: 0 0 auto;
+  padding: 0;
+}
+
+.aac-card.is-pinned .card-label {
+  flex: 1;
+  min-width: 0;
   padding: 6px 8px;
+  border-top: none;
   border-radius: 8px;
-  border: 1.5px dashed var(--c-border, #DCDAD3);
-  background-color: rgba(255, 255, 255, 0.55);
-  font-size: 11.5px;
+  background-color: transparent;
+  font-size: var(--pinned-label-size);
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.aac-card.is-pinned.is-active .card-label {
+  background-color: var(--c-border);
+  color: #FFFFFF;
+}
+
+/* ==========================================================================
+   LƯỚI GIAO TIẾP (6 / 9 / 12 NÚT BAO GỒM 2 NÚT GHIM)
+   ========================================================================== */
+
+.grid-board {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  gap: var(--grid-gap);
+}
+
+/* 6 nút = 2 ghim + 4 thẻ (2x2) */
+.grid-board.grid-6 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+}
+
+/* 9 nút = 2 ghim + 7 thẻ (3 cột x 3 hàng, thẻ cuối giữ đúng 1 cột) */
+.grid-board.grid-9 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: repeat(3, minmax(0, 1fr));
+}
+
+/* 12 nút = 2 ghim + 10 thẻ (3 cột x 4 hàng vừa khung 100dvh) */
+.grid-board.grid-12 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: repeat(4, minmax(0, 1fr));
+}
+
+.card-media {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 8px 4px;
+  overflow: hidden;
+}
+
+.card-img {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.card-img.is-svg {
+  object-fit: contain;
+}
+
+.card-img.is-photo {
+  object-fit: cover;
+  border-radius: 8px;
+}
+
+.card-label {
+  flex-shrink: 0;
+  padding: 7px 6px;
+  font-size: var(--label-size);
+  font-weight: 800;
+  line-height: 1.15;
+  color: var(--c-text);
+  background-color: rgba(255, 255, 255, 0.58);
+  border-top: 1.5px solid var(--c-border);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: background-color 120ms ease, color 120ms ease;
+}
+
+.grid-board.grid-9 .card-media,
+.grid-board.grid-12 .card-media {
+  padding: 6px 6px 3px;
+}
+
+.grid-board.grid-9 .card-label,
+.grid-board.grid-12 .card-label {
+  font-size: var(--label-size-compact);
+  padding: 5px 4px;
+}
+
+.grid-board.grid-12 .card-media {
+  padding: 4px 5px 2px;
+}
+
+.grid-board.grid-12 .card-label {
+  padding: 4px 3px;
+}
+
+/* Các chế độ hiển thị chữ (profiles.textMode) */
+.text-ontap .card-label {
+  visibility: hidden;
+}
+
+.text-ontap .aac-card.is-active .card-label {
+  visibility: visible;
+}
+
+.text-hidden .card-label {
+  display: none;
+}
+
+.is-tap-locked .aac-card,
+.is-tap-locked .vsd-hotspot {
+  cursor: default;
+}
+
+/* ==========================================================================
+   CHẾ ĐỘ CẢNH HÌNH ẢNH (VSD MODE)
+   ========================================================================== */
+
+.vsd-board {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--grid-gap);
+}
+
+.vsd-viewport {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--bg-surface);
+  border: 2px solid var(--border-neutral);
+  border-radius: var(--card-radius);
+  padding: 8px;
+  overflow: hidden;
+}
+
+.vsd-stage {
+  position: relative;
+  flex-shrink: 0;
+  border-radius: 10px;
+  overflow: hidden;
+  outline: 1.5px solid var(--border-neutral);
+  background-color: var(--bg-main);
+}
+
+.vsd-photo {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.vsd-hotspots {
+  position: absolute;
+  inset: 0;
+}
+
+.vsd-hotspot {
+  position: absolute;
+  padding: 0;
+  background-color: rgba(250, 250, 248, 0.12);
+  border: 2.5px dashed var(--c-border);
+  border-radius: 12px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  transition: background-color 120ms ease, border-color 120ms ease;
+}
+
+.vsd-hotspot-tag {
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--c-text);
+  background-color: var(--c-bg);
+  border: 1.5px solid var(--c-border);
+  border-radius: 6px;
+  padding: 2px 7px;
+  margin-bottom: 4px;
+  white-space: nowrap;
+}
+
+.text-ontap .vsd-hotspot-tag,
+.text-hidden .vsd-hotspot-tag {
+  display: none;
+}
+
+.vsd-hotspot.is-active {
+  border: 4px solid var(--c-border);
+  background-color: rgba(255, 255, 255, 0.25);
+}
+
+.vsd-hotspot.is-active .vsd-hotspot-tag {
+  display: inline-block;
+  background-color: var(--c-border);
+  color: #FFFFFF;
+}
+
+.text-hidden .vsd-hotspot.is-active .vsd-hotspot-tag {
+  display: none;
+}
+
+.vsd-readout {
+  flex-shrink: 0;
+  min-height: 84px;
+  padding: 10px 14px;
+  border-radius: var(--card-radius);
+  background-color: var(--bg-surface);
+  border: 3px solid var(--border-neutral);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  transition: background-color 120ms ease, border-color 120ms ease;
+}
+
+.vsd-readout.is-active {
+  background-color: var(--c-bg);
+  border-color: var(--c-border);
+}
+
+.vsd-readout-word {
+  font-size: var(--vsd-word-size);
+  font-weight: 800;
+  color: var(--text-main);
+  line-height: 1.2;
+}
+
+.vsd-readout.is-active .vsd-readout-word {
+  padding: 4px 14px;
+  border-radius: 8px;
+  background-color: var(--c-border);
+  color: #FFFFFF;
+}
+
+.vsd-readout-sub {
+  margin-top: 4px;
+  font-size: 14px;
+  font-weight: 600;
   color: var(--text-muted);
-  word-break: break-all;
+}
+
+.vsd-readout.is-active .vsd-readout-sub {
+  color: var(--c-text);
+}
+
+.text-hidden .vsd-readout-word {
+  display: none;
+}
+
+/* ==========================================================================
+   BẢNG CẤU HÌNH NHANH DẠNG CỬA SỔ NỔI KÉO DI CHUYỂN & THU GỌN THÀNH TAB
+   (Bỏ nền tối che màn hình, phẳng tĩnh, không blur, không hiệu ứng động thừa)
+   ========================================================================== */
+
+.floating-panel {
+  position: fixed;
+  top: 56px;
+  left: 12px;
+  z-index: 50;
+  width: min(390px, calc(100vw - 16px));
+  max-height: calc(100dvh - 16px);
+  display: flex;
+  flex-direction: column;
+  background-color: var(--bg-main);
+  border: 2px solid #5C5B55;
+  border-radius: 14px;
+  overflow: hidden;
+}
+
+.floating-panel.is-collapsed {
+  width: min(310px, calc(100vw - 16px));
+}
+
+.panel-drag-handle {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 12px;
+  background-color: #EAE8E1;
+  border-bottom: 1.5px solid var(--border-neutral);
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.floating-panel.is-collapsed .panel-drag-handle {
+  border-bottom: none;
+}
+
+.panel-drag-handle.is-dragging {
+  cursor: grabbing;
+  background-color: #E2DFD6;
+}
+
+.panel-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+
+.drag-grip-icon {
+  color: var(--text-muted);
+  flex-shrink: 0;
+}
+
+.panel-drag-handle h2 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 800;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.panel-head-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.head-action-btn {
+  padding: 6px 10px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--text-main);
+  background-color: var(--bg-main);
+  border: 1.5px solid var(--border-neutral);
+  border-radius: 8px;
+  touch-action: manipulation;
+}
+
+.head-close-btn {
+  color: #7A1C1C;
+  background-color: #FDF0F0;
+  border-color: #D64545;
+}
+
+.panel-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 14px;
+}
+
+.setting-block {
+  margin-bottom: 12px;
+}
+
+.setting-label {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-main);
+  margin-bottom: 7px;
+}
+
+.opt-grid {
+  display: grid;
+  gap: 8px;
+}
+
+.opt-2 {
+  grid-template-columns: repeat(2, 1fr);
+}
+
+.opt-3 {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.opt-btn {
+  padding: 9px 8px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-main);
+  background-color: var(--bg-surface);
+  border: 1.5px solid var(--border-neutral);
+  border-radius: 10px;
+  text-align: center;
+  touch-action: manipulation;
+}
+
+.opt-btn.is-active {
+  background-color: #1B4D33;
+  border-color: #1B4D33;
+  color: #FFFFFF;
+}
+
+.modal-note {
+  margin: 10px 0 0;
+  padding-top: 10px;
+  border-top: 1px solid var(--border-neutral);
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+/* ==========================================================================
+   CHẾ ĐỘ GIẢM KÍCH THÍCH TỐI ĐA (is-reduced-motion)
+   1. Tắt mọi transition (0ms tĩnh tuyệt đối)
+   2. Nền thẻ thường -> trung tính #F5F5F4, giữ viền phân nhóm; 2 nút ghim giữ viền đỏ đậm rõ
+   3. Phản hồi chạm êm mắt (nền chữ pastel dịu thay vì khối màu đậm gắt, thanh trên trung tính)
+   4. Cảnh VSD ẩn viền nét đứt lúc chờ nhưng giữ nguyên hitbox, chỉ hiện viền xác nhận khi chạm
+   ========================================================================== */
+
+.is-reduced-motion .aac-card {
+  background-color: #F5F5F4;
+  border-width: 2.5px;
+}
+
+.is-reduced-motion .aac-card .card-label {
+  background-color: #FAFAF8;
+}
+
+/* Riêng 2 nút ghim khẩn cấp giữ viền đỏ đậm rõ để trẻ không bị mất dấu khi cần gấp */
+.is-reduced-motion .aac-card.is-pinned {
+  background-color: #FAF2F2;
+  border-width: 3.5px;
+}
+
+.is-reduced-motion .aac-card.is-pinned .card-label {
+  background-color: transparent;
+}
+
+/* Phản hồi chạm êm mắt: viền đậm rõ + nền chữ pastel dịu */
+.is-reduced-motion .aac-card.is-active {
+  border-width: 5px;
+  outline: 2px solid var(--c-border);
+  outline-offset: -1px;
+}
+
+.is-reduced-motion .aac-card.is-active .card-label,
+.is-reduced-motion .aac-card.is-pinned.is-active .card-label {
+  background-color: var(--c-bg);
+  color: var(--c-text);
+}
+
+/* Thanh đọc trên cùng giữ trung tính để mắt trẻ tập trung vào đúng 1 điểm chạm */
+.is-reduced-motion .speech-strip.is-speaking {
+  background-color: var(--bg-main);
+  border-color: var(--text-muted);
+  color: var(--text-main);
+}
+
+.is-reduced-motion .speech-strip.is-speaking .speech-dot {
+  background-color: var(--text-muted);
+}
+
+/* Cảnh VSD: ẩn khung nét đứt và nhãn lúc chờ, giữ nguyên hitbox rộng, hiện viền tĩnh khi chạm */
+.is-reduced-motion .vsd-hotspot {
+  background-color: transparent;
+  border-color: transparent;
+}
+
+.is-reduced-motion .vsd-hotspot-tag {
+  display: none;
+}
+
+.is-reduced-motion .vsd-hotspot.is-active {
+  border: 4px solid var(--c-border);
+  background-color: rgba(250, 250, 248, 0.22);
+}
+
+.is-reduced-motion .vsd-hotspot.is-active .vsd-hotspot-tag {
+  display: inline-block;
+  background-color: var(--c-bg);
+  color: var(--c-text);
+  border-color: var(--c-border);
+}
+
+.is-reduced-motion.text-hidden .vsd-hotspot.is-active .vsd-hotspot-tag {
+  display: none;
+}
+
+.is-reduced-motion .vsd-readout.is-active {
+  background-color: #F5F5F4;
+  border-color: var(--c-border);
+}
+
+.is-reduced-motion .vsd-readout.is-active .vsd-readout-word {
+  background-color: var(--c-bg);
+  color: var(--c-text);
+  border: 2px solid var(--c-border);
+}
+
+/* Màn hình tablet / máy tính rộng hơn: tăng khoảng cách nút lên 16px */
+@media (min-width: 520px) {
+  :root {
+    --grid-gap: 16px;
+    --pinned-height: 82px;
+  }
+
+  .aac-card.is-pinned .card-media {
+    width: 56px;
+    height: 56px;
+  }
 }

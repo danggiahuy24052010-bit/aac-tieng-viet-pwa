@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none" role="img" aria-label="Ăn cơm">
+  <!-- Steamed white rice mound -->
+  <path d="M24 62 C26 42, 42 32, 60 32 C78 32, 94 42, 96 62 Z" fill="#FFFFFF" stroke="#1B4D33" stroke-width="3.8" stroke-linejoin="round"/>
+  <!-- Rice grain accents -->
+  <path d="M44 48 H50 M58 42 H65 M70 50 H76 M50 56 H57" stroke="#A0AEC0" stroke-width="2.5" stroke-linecap="round"/>
+  <!-- Bowl body -->
+  <path d="M18 62 H102 C100 84, 84 98, 60 98 C36 98, 20 84, 18 62 Z" fill="#D4EDDA" stroke="#1B4D33" stroke-width="4" stroke-linejoin="round"/>
+  <!-- Bowl base -->
+  <rect x="44" y="96" width="32" height="9" rx="4" fill="#EEF8F2" stroke="#1B4D33" stroke-width="3.5"/>
+  <!-- Spoon resting neatly at top right -->
+  <path d="M84 44 L104 22" stroke="#1B4D33" stroke-width="4.5" stroke-linecap="round"/>
+  <ellipse cx="78" cy="50" rx="10" ry="7" transform="rotate(-42 78 50)" fill="#E2E8F0" stroke="#1B4D33" stroke-width="3.5"/>
+</svg>

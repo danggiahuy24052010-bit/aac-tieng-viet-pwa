@@ -2,93 +2,137 @@
 <html lang="vi">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <meta name="theme-color" content="#2F855A">
-  <meta name="description" content="Khung PWA Offline-first & IndexedDB cho ứng dụng AAC Tiếng Việt (Chặng 1)">
+  <meta name="description" content="Ứng dụng hỗ trợ giao tiếp hình ảnh (AAC) &amp; làm quen mặt chữ tiếng Việt chạy offline">
   <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png">
   <link rel="apple-touch-icon" href="/icons/icon-192.png">
-  <title>Chặng 1 — Kiểm thử Khung PWA &amp; IndexedDB (AAC Tiếng Việt)</title>
+  <title>AAC Tiếng Việt</title>
 </head>
 <body>
-  <main class="container">
-    <header class="page-header">
-      <div class="badge">Chặng 1 · Khung PWA &amp; Dữ liệu Offline</div>
-      <h1>AAC Tiếng Việt — Trang Kiểm Thử Hệ Thống</h1>
-      <p class="subtitle">
-        Kiểm tra cài đặt PWA (Cache-First), nạp dữ liệu <code>IndexedDB</code> idempotent từ <code>colour.json</code> và hàm nén ảnh <code>compressImage()</code>.
-      </p>
+  <div class="app-shell text-always font-medium" id="appShell">
+    <!-- Thanh trên cùng cực tối giản: hiển thị câu đang đọc + nút khóa Người lớn 3 giây -->
+    <header class="child-topbar">
+      <div class="speech-strip" id="speechStrip" aria-live="polite">
+        <span class="speech-dot" aria-hidden="true"></span>
+        <span class="speech-text" id="speechText">Chạm vào thẻ để nói</span>
+      </div>
+
+      <button
+        type="button"
+        class="child-lock-btn"
+        id="childLockBtn"
+        aria-label="Cài đặt người lớn, nhấn giữ 3 giây để mở"
+        title="Nhấn giữ 3 giây để mở cài đặt nhanh"
+      >
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <rect x="5" y="11" width="14" height="10" rx="2" stroke="currentColor" stroke-width="2"/>
+          <path d="M8 11V7.5C8 5.3 9.8 3.5 12 3.5C14.2 3.5 16 5.3 16 7.5V11" stroke="currentColor" stroke-width="2"/>
+        </svg>
+        <span class="lock-progress" id="lockProgress"></span>
+      </button>
     </header>
 
-    <!-- 1. Trạng thái PWA / Offline & IndexedDB -->
-    <section class="panel" aria-labelledby="status-heading">
-      <div class="panel-head">
-        <h2 id="status-heading">1. Trạng thái PWA / Offline &amp; IndexedDB</h2>
-        <button type="button" id="reloadDbBtn" class="btn">Chạy lại seed &amp; đọc DB</button>
+    <!-- Vùng giao tiếp chính của trẻ (100dvh, hạn chế cuộn trang) -->
+    <main class="child-stage" id="childStage">
+      <!-- 2 nút khẩn cấp ghim cố định hàng trên cùng (không đổi vị trí khi đổi lưới 6/9/12 hay VSD) -->
+      <section class="pinned-row" id="pinnedRow" aria-label="Hai nút khẩn cấp cố định"></section>
+
+      <!-- Chế độ 1: Bảng giao tiếp Lưới (6 / 9 / 12 nút) -->
+      <section class="grid-board grid-6" id="gridBoard" aria-label="Bảng giao tiếp lưới"></section>
+
+      <!-- Chế độ 2: Cảnh hình ảnh (VSD) -->
+      <section class="vsd-board" id="vsdBoard" hidden aria-label="Chế độ cảnh hình ảnh">
+        <div class="vsd-viewport" id="vsdViewport">
+          <div class="vsd-stage" id="vsdStage">
+            <img id="vsdPhoto" class="vsd-photo" alt="Cảnh sinh hoạt mẫu" draggable="false">
+            <div class="vsd-hotspots" id="vsdHotspots"></div>
+          </div>
+        </div>
+
+        <div class="vsd-readout" id="vsdReadout" aria-live="polite">
+          <div class="vsd-readout-word" id="vsdReadoutWord">Góc bàn ăn</div>
+          <div class="vsd-readout-sub" id="vsdReadoutSub">Chạm vào đồ vật trong tranh để nghe</div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Bảng cấu hình nhanh dạng cửa sổ nổi kéo di chuyển tự do & thu gọn thành thanh tab (mở bằng nhấn giữ nút khóa 3 giây) -->
+  <aside class="floating-panel" id="quickSettingsModal" hidden role="dialog" aria-labelledby="qsTitle">
+    <div class="panel-drag-handle" id="quickSettingsHandle" title="Giữ và kéo để di chuyển bảng">
+      <div class="panel-title-wrap">
+        <svg class="drag-grip-icon" width="14" height="16" viewBox="0 0 14 16" fill="currentColor" aria-hidden="true">
+          <circle cx="4" cy="3" r="1.5"/>
+          <circle cx="10" cy="3" r="1.5"/>
+          <circle cx="4" cy="8" r="1.5"/>
+          <circle cx="10" cy="8" r="1.5"/>
+          <circle cx="4" cy="13" r="1.5"/>
+          <circle cx="10" cy="13" r="1.5"/>
+        </svg>
+        <h2 id="qsTitle">Cấu hình nhanh</h2>
       </div>
 
-      <div class="stats-grid">
-        <div class="stat-box">
-          <div class="stat-label">Kết nối mạng</div>
-          <div class="stat-value" id="networkStatus">Đang kiểm tra...</div>
-        </div>
-        <div class="stat-box">
-          <div class="stat-label">Trạng thái PWA / SW</div>
-          <div class="stat-value" id="swStatus">Đang kiểm tra...</div>
-        </div>
-        <div class="stat-box">
-          <div class="stat-label">Tổng số thẻ (cards)</div>
-          <div class="stat-value" id="totalCardsCount">—</div>
-        </div>
-        <div class="stat-box">
-          <div class="stat-label">Thẻ Tier 1 / Hồ sơ / Logs</div>
-          <div class="stat-value" id="dbBreakdown">—</div>
+      <div class="panel-head-actions">
+        <button type="button" class="head-action-btn" id="toggleCollapseSettingsBtn" aria-expanded="true">Thu gọn</button>
+        <button type="button" class="head-action-btn head-close-btn" id="closeQuickSettingsBtn">Đóng</button>
+      </div>
+    </div>
+
+    <div class="panel-body" id="quickSettingsBody">
+      <div class="setting-block">
+        <div class="setting-label">Chế độ hiển thị</div>
+        <div class="opt-grid opt-2">
+          <button type="button" class="opt-btn" data-setting="viewMode" data-value="grid">Lưới (Grid)</button>
+          <button type="button" class="opt-btn" data-setting="viewMode" data-value="vsd">Cảnh hình ảnh (VSD)</button>
         </div>
       </div>
 
-      <p class="info-note" id="swDetail">Đang kiểm tra trạng thái Service Worker...</p>
-      <p class="info-note" id="seedResult">Đang nạp dữ liệu khởi tạo vào IndexedDB...</p>
-    </section>
-
-    <!-- 2. Kiểm thử hàm compressImage(file) -->
-    <section class="panel" aria-labelledby="compress-heading">
-      <div class="panel-head">
-        <h2 id="compress-heading">2. Kiểm thử nén ảnh client-side (<code>compressImage</code>)</h2>
-      </div>
-
-      <div class="compress-controls">
-        <label class="file-label" for="imageInput">
-          Chọn 1 ảnh bất kỳ từ máy để nén về tối đa 400×400px (&lt; 150KB):
-        </label>
-        <div class="compress-row">
-          <input type="file" id="imageInput" accept="image/*">
-          <select id="compressMode" aria-label="Chế độ resize ảnh">
-            <option value="contain" selected>Giữ tỷ lệ (tối đa 400×400px)</option>
-            <option value="cover">Crop vuông gọn (400×400px)</option>
-          </select>
+      <div class="setting-block" id="settingGridSection">
+        <div class="setting-label">Mật độ lưới (gồm 2 nút ghim cố định)</div>
+        <div class="opt-grid opt-3">
+          <button type="button" class="opt-btn" data-setting="gridSize" data-value="6">6 nút</button>
+          <button type="button" class="opt-btn" data-setting="gridSize" data-value="9">9 nút</button>
+          <button type="button" class="opt-btn" data-setting="gridSize" data-value="12">12 nút</button>
         </div>
       </div>
 
-      <div class="compress-output" id="compressOutput" hidden>
-        <div class="compress-metrics" id="compressMetrics"></div>
-        <div class="compress-preview-wrap">
-          <img id="compressPreview" alt="Ảnh xem trước sau khi nén" class="compress-preview">
+      <div class="setting-block" id="settingVsdSection" hidden>
+        <div class="setting-label">Chọn cảnh hình ảnh mẫu</div>
+        <div class="opt-grid opt-2" id="vsdSceneButtons"></div>
+      </div>
+
+      <div class="setting-block">
+        <div class="setting-label">Cỡ chữ tiếng Việt</div>
+        <div class="opt-grid opt-3">
+          <button type="button" class="opt-btn" data-setting="fontSize" data-value="small">Nhỏ</button>
+          <button type="button" class="opt-btn" data-setting="fontSize" data-value="medium">Vừa</button>
+          <button type="button" class="opt-btn" data-setting="fontSize" data-value="large">Lớn</button>
         </div>
       </div>
-      <p class="error-note" id="compressError" hidden></p>
-    </section>
 
-    <!-- 3. Danh sách thẻ tier: 1 đọc từ IndexedDB -->
-    <section class="panel" aria-labelledby="cards-heading">
-      <div class="panel-head">
-        <h2 id="cards-heading">3. Danh sách thẻ <code>tier: 1</code> đọc từ <code>IndexedDB</code></h2>
-        <span class="pill" id="tier1CountPill">0 thẻ</span>
+      <div class="setting-block">
+        <div class="setting-label">Hiển thị mặt chữ</div>
+        <div class="opt-grid opt-3">
+          <button type="button" class="opt-btn" data-setting="textMode" data-value="always">Hiện sẵn</button>
+          <button type="button" class="opt-btn" data-setting="textMode" data-value="ontap">Khi chạm</button>
+          <button type="button" class="opt-btn" data-setting="textMode" data-value="hidden">Ẩn chữ</button>
+        </div>
       </div>
-      <p class="info-note">
-        Ở Chặng 1 chưa đóng gói ảnh/âm thanh thật cho từng thẻ — các đường dẫn placeholder trong <code>colour.json</code> được hiển thị bằng khung dự phòng tĩnh gọn gàng (không gây lỗi 404).
+
+      <div class="setting-block">
+        <div class="setting-label">Chế độ Giảm kích thích tối đa</div>
+        <div class="opt-grid opt-2">
+          <button type="button" class="opt-btn" data-setting="reducedMotion" data-value="true">Bật (Êm mắt, tĩnh)</button>
+          <button type="button" class="opt-btn" data-setting="reducedMotion" data-value="false">Tắt (Pastel đầy đủ)</button>
+        </div>
+      </div>
+
+      <p class="modal-note">
+        Kéo thanh tiêu đề để di chuyển; bấm <strong>Thu gọn</strong> để xem &amp; thử chạm màn hình trẻ phía sau. Mọi thay đổi tự lưu vào IndexedDB.
       </p>
-      <div class="cards-list" id="tier1List"></div>
-    </section>
-  </main>
+    </div>
+  </aside>
 
   <script type="module" src="/src/main.js"></script>
 </body>

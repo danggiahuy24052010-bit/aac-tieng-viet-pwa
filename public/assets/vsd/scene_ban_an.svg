@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 560" fill="none" role="img" aria-label="Cảnh góc bàn ăn">
+  <!-- Soft calm cream wall -->
+  <rect x="0" y="0" width="800" height="275" fill="#F6F3EC"/>
+  <!-- Subtle window light rectangle on far left wall -->
+  <rect x="44" y="34" width="150" height="140" rx="8" fill="#FAFAF8" stroke="#DDD7CA" stroke-width="4"/>
+  <path d="M119 34 V174 M44 104 H194" stroke="#DDD7CA" stroke-width="3.5"/>
+
+  <!-- Light wooden dining tabletop -->
+  <rect x="0" y="275" width="800" height="285" fill="#E8D4B4"/>
+  <line x1="0" y1="275" x2="800" y2="275" stroke="#C7AB80" stroke-width="5"/>
+
+  <!-- Calm soft placemats under objects -->
+  <ellipse cx="200" cy="430" rx="92" ry="26" fill="#DFC59D"/>
+  <rect x="404" y="348" width="300" height="144" rx="22" fill="#EEF8F2" stroke="#9ACBB0" stroke-width="3.5"/>
+
+  <!-- OBJECT 1: Glass of water (x: 110..290, y: 195..455) -->
+  <g id="obj-uong-nuoc">
+    <!-- Glass outline -->
+    <path d="M142 225 H258 L244 416 C243 428, 234 435, 222 435 H178 C166 435, 157 428, 156 416 L142 225 Z" fill="#FFFFFF" stroke="#1B4D33" stroke-width="5" stroke-linejoin="round"/>
+    <!-- Water fill -->
+    <path d="M149 298 C168 290, 184 304, 200 298 C216 292, 232 304, 251 298 L242 414 C241 423, 234 429, 222 429 H178 C166 429, 159 423, 158 414 L149 298 Z" fill="#BFE3FA" stroke="#2B6CB0" stroke-width="3.5" stroke-linejoin="round"/>
+    <!-- Top rim -->
+    <ellipse cx="200" cy="225" rx="58" ry="14" fill="#EEF8F2" stroke="#1B4D33" stroke-width="4.5"/>
+    <!-- Clean highlight line -->
+    <path d="M168 258 L175 392" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round" opacity="0.7"/>
+  </g>
+
+  <!-- OBJECT 2: Vietnamese rice bowl + spoon (x: 420..690, y: 230..470) -->
+  <g id="obj-an-com">
+    <!-- White rice mound -->
+    <path d="M446 346 C452 284, 496 254, 548 254 C600 254, 644 284, 650 346 Z" fill="#FFFFFF" stroke="#1B4D33" stroke-width="5" stroke-linejoin="round"/>
+    <!-- Subtle rice grain details -->
+    <path d="M500 296 H514 M538 278 H554 M576 298 H592 M520 322 H536 M562 324 H578" stroke="#CBD5E0" stroke-width="3.5" stroke-linecap="round"/>
+    <!-- Ceramic bowl -->
+    <path d="M432 346 H664 C658 408, 616 446, 548 446 C480 446, 438 408, 432 346 Z" fill="#FFFFFF" stroke="#1B4D33" stroke-width="5" stroke-linejoin="round"/>
+    <!-- Calm pastel band on bowl -->
+    <path d="M444 374 H652" stroke="#2F855A" stroke-width="5" stroke-linecap="round"/>
+    <!-- Bowl foot -->
+    <rect x="502" y="444" width="92" height="18" rx="6" fill="#EEF8F2" stroke="#1B4D33" stroke-width="4.5"/>
+    <!-- Spoon neatly beside the bowl -->
+    <ellipse cx="668" cy="396" rx="18" ry="26" transform="rotate(-14 668 396)" fill="#E2E8F0" stroke="#1B4D33" stroke-width="4"/>
+    <path d="M674 422 L684 468" stroke="#1B4D33" stroke-width="7" stroke-linecap="round"/>
+  </g>
+</svg>
