@@ -12,7 +12,8 @@ export const DEFAULT_PROFILE = Object.freeze({
   activeVsdScene: 'ban_an',
   childLockMode: 'hold3s',
   practiceDirection: 'image_to_text',
-  practiceChoices: 2
+  practiceChoices: 2,
+  hasSeenGuide: false
 });
 
 /**

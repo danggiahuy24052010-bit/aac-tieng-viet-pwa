@@ -18,6 +18,7 @@ import {
 import { initChildLock } from './ui/childLock.js';
 import { createParentView } from './ui/parentView.js';
 import { createPracticeView } from './ui/practiceView.js';
+import { createGuideView } from './ui/guideView.js';
 
 const TAP_LOCK_MS = 600;
 const MIN_HIGHLIGHT_MS = 650;
@@ -49,6 +50,8 @@ const vsdElements = {
 const parentViewEl = document.getElementById('parentView');
 const cardEditorModalEl = document.getElementById('cardEditorModal');
 const practiceViewEl = document.getElementById('practiceView');
+const onboardingGuideModalEl = document.getElementById('onboardingGuideModal');
+const handbookModalEl = document.getElementById('handbookModal');
 
 const blobUrlManager = createBlobUrlManager();
 
@@ -77,6 +80,7 @@ function applyProfileClasses(profile) {
 
   childLock.syncTooltips(profile.childLockMode || 'hold3s');
   practiceView.syncProfile(profile);
+  guideView.syncProfile(profile);
 }
 
 function clearActiveVisuals() {
@@ -203,6 +207,19 @@ async function loadPracticeData() {
   };
 }
 
+const guideView = createGuideView({
+  onboardingEl: onboardingGuideModalEl,
+  handbookEl: handbookModalEl,
+  async onCompleteFirstGuide() {
+    currentProfile = normalizeProfile({ ...currentProfile, hasSeenGuide: true });
+    try {
+      await db.profiles.put({ ...currentProfile });
+    } catch (_err) {
+      // Giữ trạng thái đã xem trong phiên hiện tại nếu ghi nền gặp lỗi nhất thời
+    }
+  }
+});
+
 const practiceView = createPracticeView({
   overlayEl: practiceViewEl,
   onExitToBoard() {
@@ -260,7 +277,16 @@ const parentView = createParentView({
     practiceView.open(data);
   },
 
+  onOpenHandbook() {
+    guideView.openHandbook();
+  },
+
+  isGuideOpen() {
+    return guideView.isAnyOpen();
+  },
+
   onClose() {
+    guideView.closeAll();
     renderChildScreen();
   }
 });
@@ -287,6 +313,10 @@ async function bootstrap() {
     await seedDatabase();
     await reloadFromDatabase();
     renderChildScreen();
+
+    if (currentProfile.hasSeenGuide === false) {
+      guideView.openOnboarding({ fromHandbook: false });
+    }
   } catch (err) {
     speechTextEl.textContent = `Không thể nạp dữ liệu cục bộ: ${
       err instanceof Error ? err.message : String(err)

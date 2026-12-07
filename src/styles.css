@@ -639,8 +639,8 @@ button {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
-  padding: 10px 14px;
+  gap: 8px;
+  padding: 8px 10px;
   background-color: var(--bg-surface);
   border-bottom: 1.5px solid var(--border-neutral);
 }
@@ -648,23 +648,45 @@ button {
 .parent-title,
 .editor-header h2 {
   margin: 0;
-  font-size: 17px;
+  min-width: 0;
+  font-size: 16px;
   font-weight: 800;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
+.parent-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.parent-guide-btn,
 .parent-exit-btn {
-  padding: 9px 14px;
-  font-size: 13.5px;
+  min-height: 44px;
+  padding: 0 10px;
+  font-size: 13px;
   font-weight: 800;
+  border-radius: 10px;
+  white-space: nowrap;
+  flex-shrink: 0;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.parent-guide-btn {
+  color: #1B4D33;
+  background-color: #EEF8F2;
+  border: 1.5px solid #2F855A;
+}
+
+.parent-exit-btn {
   color: #FFFFFF;
   background-color: #1B4D33;
   border: 1.5px solid #1B4D33;
-  border-radius: 10px;
-  flex-shrink: 0;
-  touch-action: manipulation;
 }
 
 .parent-tabs {
@@ -1807,6 +1829,301 @@ button:disabled {
   display: flex;
   flex-direction: column;
   gap: 10px;
+}
+
+/* ==========================================================================
+   HƯỚNG DẪN NHANH 3 BƯỚC & SỔ TAY HƯỚNG DẪN PHỤ HUYNH
+   - Giao diện phẳng tĩnh tuyệt đối (không animation, không transform, không blur)
+   - Cuộn dọc mượt tự nhiên trong Sổ tay, nút bấm tối thiểu 44px dễ chạm trên 360px
+   ========================================================================== */
+
+.handbook-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 65;
+  background-color: var(--bg-main);
+  display: flex;
+  justify-content: center;
+}
+
+.onboarding-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  background-color: var(--bg-main);
+  display: flex;
+  justify-content: center;
+}
+
+.guide-shell {
+  width: 100%;
+  max-width: 720px;
+  height: 100vh;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--bg-main);
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+.guide-topbar {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 12px;
+  background-color: var(--bg-surface);
+  border-bottom: 1.5px solid var(--border-neutral);
+}
+
+.guide-topbar-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 800;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.guide-topbar-spacer {
+  width: 72px;
+  flex-shrink: 0;
+}
+
+.guide-back-btn,
+.guide-skip-btn {
+  min-height: 44px;
+  padding: 0 12px;
+  font-size: 13.5px;
+  font-weight: 800;
+  color: var(--text-main);
+  background-color: var(--bg-main);
+  border: 1.5px solid var(--border-neutral);
+  border-radius: 10px;
+  flex-shrink: 0;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.guide-step-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.guide-step-text {
+  font-size: 13.5px;
+  font-weight: 800;
+  color: var(--text-muted);
+}
+
+/* Nội dung 3 bước lần đầu */
+.onboarding-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.guide-card {
+  width: 100%;
+  max-width: 460px;
+  background-color: var(--bg-surface);
+  border: 2px solid var(--border-neutral);
+  border-radius: 14px;
+  padding: 18px 16px;
+  text-align: center;
+}
+
+.guide-illustration {
+  width: 100%;
+  max-width: 260px;
+  margin: 0 auto 14px;
+}
+
+.guide-illustration svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.guide-step-title {
+  margin: 0 0 10px;
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--text-main);
+  line-height: 1.25;
+}
+
+.guide-step-desc {
+  margin: 0 0 12px;
+  font-size: 15px;
+  color: var(--text-main);
+  line-height: 1.5;
+}
+
+.guide-step-tip {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background-color: #EEF8F2;
+  border: 1.5px solid #2F855A;
+  color: #1B4D33;
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+.onboarding-overlay.is-reduced-motion .guide-step-tip {
+  background-color: var(--bg-main);
+  border-color: var(--border-neutral);
+  color: var(--text-muted);
+}
+
+.guide-footer {
+  flex-shrink: 0;
+  padding: 10px 14px 14px;
+  background-color: var(--bg-surface);
+  border-top: 1.5px solid var(--border-neutral);
+}
+
+.guide-footer-actions {
+  display: flex;
+  align-items: stretch;
+  gap: 10px;
+}
+
+.guide-prev-btn {
+  min-height: 50px;
+  min-width: 98px;
+  flex-shrink: 0;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.guide-next-btn {
+  flex: 1;
+  min-height: 50px;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* Nội dung Sổ tay Hướng dẫn 6 mục (<details> / <summary>) */
+.handbook-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.handbook-intro {
+  margin: 0 0 4px;
+  font-size: 14px;
+  color: var(--text-muted);
+}
+
+.handbook-item {
+  background-color: var(--bg-surface);
+  border: 1.5px solid var(--border-neutral);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.handbook-item[open] {
+  border-color: #2F855A;
+}
+
+.handbook-summary {
+  min-height: 48px;
+  padding: 12px 14px;
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--text-main);
+  cursor: pointer;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.handbook-summary::-webkit-details-marker {
+  display: none;
+}
+
+.handbook-summary::after {
+  content: '+';
+  font-size: 18px;
+  font-weight: 800;
+  color: #1B4D33;
+  flex-shrink: 0;
+}
+
+.handbook-item[open] .handbook-summary {
+  background-color: #EEF8F2;
+  color: #1B4D33;
+  border-bottom: 1.5px solid var(--border-neutral);
+}
+
+.handbook-overlay.is-reduced-motion .handbook-item[open] .handbook-summary {
+  background-color: var(--bg-main);
+  color: var(--text-main);
+}
+
+.handbook-item[open] .handbook-summary::after {
+  content: '−';
+}
+
+.handbook-content {
+  padding: 12px 14px;
+  background-color: var(--bg-main);
+  font-size: 14.5px;
+  color: var(--text-main);
+  line-height: 1.55;
+}
+
+.handbook-content p {
+  margin: 0 0 10px;
+}
+
+.handbook-content p:last-child {
+  margin-bottom: 0;
+}
+
+.handbook-steps,
+.handbook-list {
+  margin: 0 0 10px;
+  padding-left: 20px;
+}
+
+.handbook-steps li,
+.handbook-list li {
+  margin-bottom: 6px;
+}
+
+.handbook-footer-action {
+  margin-top: 6px;
+  padding-bottom: 8px;
+}
+
+.handbook-replay-btn {
+  min-height: 48px;
+  user-select: none;
+  -webkit-user-select: none;
 }
 
 /* Màn hình tablet / máy tính rộng hơn: tăng khoảng cách nút lên 16px */

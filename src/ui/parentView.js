@@ -17,8 +17,11 @@ export function createParentView({
   onUpdateProfile,
   onBackupImported,
   onOpenPractice,
+  onOpenHandbook,
+  isGuideOpen,
   onClose
 }) {
+  const handbookBtn = overlayEl.querySelector('#parentHandbookBtn');
   const exitBtn = overlayEl.querySelector('#parentExitBtn');
   const tabBtns = Array.from(overlayEl.querySelectorAll('[data-parent-tab]'));
   const panels = {
@@ -127,10 +130,18 @@ export function createParentView({
     onClose?.();
   }
 
+  if (handbookBtn) {
+    handbookBtn.addEventListener('click', () => {
+      stopAudio();
+      onOpenHandbook?.();
+    });
+  }
+
   exitBtn.addEventListener('click', close);
 
   window.addEventListener('keydown', (ev) => {
     if (ev.key !== 'Escape') return;
+    if (isGuideOpen?.()) return;
     if (cardEditor.isOpen()) {
       cardEditor.close();
     } else if (!overlayEl.hidden) {

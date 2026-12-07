@@ -73,8 +73,11 @@
   <section class="parent-overlay" id="parentView" hidden aria-label="Khu vực Phụ huynh">
     <div class="parent-shell">
       <header class="parent-header">
-        <h1 class="parent-title">Khu vực Phụ huynh</h1>
-        <button type="button" class="parent-exit-btn" id="parentExitBtn">Về màn hình bé</button>
+        <h1 class="parent-title">Phụ huynh</h1>
+        <div class="parent-header-actions">
+          <button type="button" class="parent-guide-btn" id="parentHandbookBtn">? Hướng dẫn</button>
+          <button type="button" class="parent-exit-btn" id="parentExitBtn">Về màn hình bé</button>
+        </div>
       </header>
 
       <nav class="parent-tabs" role="tablist" aria-label="Các mục quản lý của phụ huynh">
@@ -359,6 +362,118 @@
           </div>
         </div>
       </div>
+    </div>
+  </section>
+
+  <!-- SỔ TAY HƯỚNG DẪN XEM LẠI (MỞ TỪ KHU VỰC PHỤ HUYNH) -->
+  <section class="handbook-overlay font-medium" id="handbookModal" hidden role="dialog" aria-modal="true" aria-labelledby="handbookTitle">
+    <div class="guide-shell">
+      <header class="guide-topbar">
+        <button type="button" class="guide-back-btn" id="handbookBackBtn">← Quay lại</button>
+        <h2 class="guide-topbar-title" id="handbookTitle">Hướng dẫn sử dụng</h2>
+        <span class="guide-topbar-spacer" aria-hidden="true"></span>
+      </header>
+
+      <div class="handbook-body" id="handbookBody">
+        <p class="handbook-intro">
+          Bấm vào từng mục bên dưới để xem hướng dẫn chi tiết cách dùng cùng bé tại nhà hoặc ở lớp.
+        </p>
+
+        <details class="handbook-item" open>
+          <summary class="handbook-summary">1. Cách bé dùng Bảng nói &amp; Cảnh sinh hoạt</summary>
+          <div class="handbook-content">
+            <p>Ở <strong>Bảng nói (dạng lưới)</strong>, bé chỉ cần chạm vào hình để ứng dụng phát tiếng nói ngay lập tức. Ba mẹ có thể chọn hiển thị <strong>6, 9 hoặc 12 nút</strong> trong mục <em>Cài đặt bé</em> (nên bắt đầu từ 6 nút cho bé mới làm quen).</p>
+            <p>Hai nút <strong>Đau</strong> và <strong>Giúp con</strong> luôn nằm cố định ở hàng trên cùng để bé nhớ vị trí và gọi trợ giúp thật nhanh khi cần.</p>
+            <p>Nếu bé dễ nhận ra đồ vật theo khung cảnh quen thuộc, ba mẹ có thể đổi sang chế độ <strong>Cảnh sinh hoạt</strong> (như Góc bàn ăn hoặc Góc sinh hoạt) để bé chạm thẳng lên chén cơm, ly nước hay giường ngủ trong tranh.</p>
+          </div>
+        </details>
+
+        <details class="handbook-item">
+          <summary class="handbook-summary">2. Cách chụp ảnh &amp; thu giọng người thân</summary>
+          <div class="handbook-content">
+            <p>Vào mục <strong>Thẻ từ</strong> rồi chạm vào một thẻ có sẵn để đổi ảnh thật đồ vật của bé và thu lại giọng ba mẹ/người thân ngay trên 1 màn hình duy nhất, sau đó bấm <strong>Lưu thẻ</strong>.</p>
+            <p>Để thêm thẻ mới thật nhanh, bấm <strong>+ Thêm thẻ mới</strong>: ba mẹ chỉ cần chụp/chọn <strong>Ảnh</strong> và bấm <strong>Thu giọng người thân</strong> là lưu được ngay, không bắt buộc phải gõ chữ.</p>
+            <p><em>Mẹo thu âm rõ tiếng:</em> Chọn chỗ yên tĩnh, nói gần điện thoại, gọn rõ (tối đa 5 giây mỗi thẻ) rồi bấm <strong>Nghe thử</strong> kiểm tra trước khi lưu.</p>
+          </div>
+        </details>
+
+        <details class="handbook-item">
+          <summary class="handbook-summary">3. Cách dùng Góc Tập đọc (Ghép hình – chữ)</summary>
+          <div class="handbook-content">
+            <p>Mở mục <strong>Cài đặt bé</strong> rồi bấm <strong>Mở góc Tập đọc</strong>. Mỗi lượt gồm 5 câu ngắn lấy ưu tiên từ những thẻ bé hay bấm nhất hằng ngày.</p>
+            <p>Ba mẹ có thể chọn <em>Nhìn hình → chọn chữ</em> (cho bé mới tập) hoặc <em>Nhìn chữ → chọn hình</em> (nâng cao), với 2 hoặc 3 đáp án mỗi câu.</p>
+            <p>Nếu bé chạm nhầm ô sai, ô đó chỉ mờ đi nhẹ nhàng (không kêu báo lỗi hay chớp đỏ gây áp lực) để bé tự nhìn ra đáp án đúng. Bất cứ lúc nào cũng có thể chạm <strong>← Bảng nói</strong> ở góc trên trái để quay lại bảng giao tiếp ngay.</p>
+          </div>
+        </details>
+
+        <details class="handbook-item">
+          <summary class="handbook-summary">4. Cách cài ra màn hình chính &amp; Dùng khi mất mạng</summary>
+          <div class="handbook-content">
+            <p>Để ứng dụng mở toàn màn hình như ứng dụng thật và dùng mượt ngay cả khi tắt Wi-Fi / 4G trên điện thoại Android (Chrome):</p>
+            <ol class="handbook-steps">
+              <li>Bấm biểu tượng <strong>dấu 3 chấm</strong> ở góc trên bên phải trình duyệt Chrome.</li>
+              <li>Chọn <strong>Thêm vào màn hình chính</strong> (hoặc <strong>Cài đặt ứng dụng</strong>).</li>
+              <li>Bấm <strong>Cài đặt / Xác nhận</strong> để đưa biểu tượng ra màn hình chính điện thoại.</li>
+            </ol>
+            <p>Sau lần mở đầu tiên, toàn bộ hình ảnh và giọng nói của bé được lưu ngay trên máy — bé dùng bình thường cả khi bật Chế độ máy bay.</p>
+          </div>
+        </details>
+
+        <details class="handbook-item">
+          <summary class="handbook-summary">5. Cách sao lưu dữ liệu phòng khi đổi máy</summary>
+          <div class="handbook-content">
+            <p>Vì ảnh chụp và giọng thu của bé được lưu riêng trên điện thoại này (không gửi lên mạng), ba mẹ nên thỉnh thoảng tạo 1 tệp dự phòng để tránh mất dữ liệu khi đổi máy hoặc muốn chép bảng sang máy cô giáo:</p>
+            <ul class="handbook-list">
+              <li>Vào mục <strong>Cài đặt bé</strong> → kéo xuống phần <em>Sao lưu &amp; Chuyển bảng cục bộ</em> → bấm <strong>Xuất bảng</strong> để tải tệp dự phòng về máy.</li>
+              <li>Ba mẹ có thể tự gửi tệp này vào <strong>Cloud của tôi</strong> trên Zalo hoặc chép qua USB để cất giữ.</li>
+              <li>Khi đổi máy hoặc gửi cho giáo viên, chỉ cần bấm <strong>Nhập bảng</strong> rồi chọn lại tệp dự phòng đó.</li>
+            </ul>
+          </div>
+        </details>
+
+        <details class="handbook-item">
+          <summary class="handbook-summary">6. Khi bé bị rối mắt &amp; Đổi kiểu khóa</summary>
+          <div class="handbook-content">
+            <p>Nếu bé nhạy cảm với ánh sáng hoặc dễ bị rối mắt khi nhìn nhiều màu sắc, ba mẹ vào <strong>Cài đặt bé</strong> và bật <strong>Chế độ Giảm kích thích tối đa</strong>. Các thẻ sẽ chuyển sang nền trung tính dịu mắt, tắt hoàn toàn hiệu ứng chuyển màu (riêng 2 nút khẩn cấp vẫn giữ viền đỏ rõ).</p>
+            <p>Tại mục <strong>Kiểu mở Khóa trẻ em</strong>, ba mẹ có thể chọn giữa <em>Nhấn giữ 3 giây</em> (mặc định) hoặc <em>Phép cộng đơn giản</em> tùy thói quen sử dụng của gia đình.</p>
+          </div>
+        </details>
+
+        <div class="handbook-footer-action">
+          <button type="button" class="secondary-btn full-btn handbook-replay-btn" id="handbookReplayGuideBtn">
+            Xem lại hướng dẫn nhanh 3 bước
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- HƯỚNG DẪN NHANH 3 BƯỚC LẦN ĐẦU (PHẲNG TĨNH, KHÔNG SLIDE) -->
+  <section class="onboarding-overlay font-medium" id="onboardingGuideModal" hidden role="dialog" aria-modal="true" aria-labelledby="guideStepTitle">
+    <div class="guide-shell">
+      <header class="guide-topbar">
+        <div class="guide-step-meta" aria-live="polite">
+          <span class="guide-step-text" id="guideStepText">Bước 1 / 3</span>
+          <div class="practice-dots" id="guideStepDots" aria-hidden="true"></div>
+        </div>
+        <button type="button" class="guide-skip-btn" id="guideSkipBtn">Bỏ qua</button>
+      </header>
+
+      <div class="onboarding-body">
+        <div class="guide-card">
+          <div class="guide-illustration" id="guideIllustration"></div>
+          <h2 class="guide-step-title" id="guideStepTitle">Bảng nói của bé</h2>
+          <p class="guide-step-desc" id="guideStepDesc"></p>
+          <p class="guide-step-tip" id="guideStepTip"></p>
+        </div>
+      </div>
+
+      <footer class="guide-footer">
+        <div class="guide-footer-actions">
+          <button type="button" class="secondary-btn guide-prev-btn" id="guidePrevBtn" hidden>← Trước</button>
+          <button type="button" class="editor-save-btn guide-next-btn" id="guideNextBtn">Tiếp theo →</button>
+        </div>
+      </footer>
     </div>
   </section>
 
