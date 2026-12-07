@@ -10,8 +10,8 @@
   <title>AAC Tiếng Việt</title>
 </head>
 <body>
+  <!-- MÀN HÌNH GIAO TIẾP CỦA TRẺ -->
   <div class="app-shell text-always font-medium" id="appShell">
-    <!-- Thanh trên cùng cực tối giản: hiển thị câu đang đọc + nút khóa Người lớn 3 giây -->
     <header class="child-topbar">
       <div class="speech-strip" id="speechStrip" aria-live="polite">
         <span class="speech-dot" aria-hidden="true"></span>
@@ -22,8 +22,8 @@
         type="button"
         class="child-lock-btn"
         id="childLockBtn"
-        aria-label="Cài đặt người lớn, nhấn giữ 3 giây để mở"
-        title="Nhấn giữ 3 giây để mở cài đặt nhanh"
+        aria-label="Khu vực Phụ huynh, nhấn giữ 3 giây để mở"
+        title="Nhấn giữ 3 giây để mở Khu vực Phụ huynh"
       >
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
           <rect x="5" y="11" width="14" height="10" rx="2" stroke="currentColor" stroke-width="2"/>
@@ -33,12 +33,11 @@
       </button>
     </header>
 
-    <!-- Vùng giao tiếp chính của trẻ (100dvh, hạn chế cuộn trang) -->
     <main class="child-stage" id="childStage">
-      <!-- 2 nút khẩn cấp ghim cố định hàng trên cùng (không đổi vị trí khi đổi lưới 6/9/12 hay VSD) -->
+      <!-- 2 nút khẩn cấp ghim cố định hàng trên cùng (không đổi vị trí) -->
       <section class="pinned-row" id="pinnedRow" aria-label="Hai nút khẩn cấp cố định"></section>
 
-      <!-- Chế độ 1: Bảng giao tiếp Lưới (6 / 9 / 12 nút) -->
+      <!-- Chế độ 1: Lưới 6 / 9 / 12 nút -->
       <section class="grid-board grid-6" id="gridBoard" aria-label="Bảng giao tiếp lưới"></section>
 
       <!-- Chế độ 2: Cảnh hình ảnh (VSD) -->
@@ -58,81 +57,222 @@
     </main>
   </div>
 
-  <!-- Bảng cấu hình nhanh dạng cửa sổ nổi kéo di chuyển tự do & thu gọn thành thanh tab (mở bằng nhấn giữ nút khóa 3 giây) -->
-  <aside class="floating-panel" id="quickSettingsModal" hidden role="dialog" aria-labelledby="qsTitle">
-    <div class="panel-drag-handle" id="quickSettingsHandle" title="Giữ và kéo để di chuyển bảng">
-      <div class="panel-title-wrap">
-        <svg class="drag-grip-icon" width="14" height="16" viewBox="0 0 14 16" fill="currentColor" aria-hidden="true">
-          <circle cx="4" cy="3" r="1.5"/>
-          <circle cx="10" cy="3" r="1.5"/>
-          <circle cx="4" cy="8" r="1.5"/>
-          <circle cx="10" cy="8" r="1.5"/>
-          <circle cx="4" cy="13" r="1.5"/>
-          <circle cx="10" cy="13" r="1.5"/>
-        </svg>
-        <h2 id="qsTitle">Cấu hình nhanh</h2>
-      </div>
+  <!-- HỘP THOẠI KHÓA TRẺ EM BẰNG PHÉP CỘNG 1 CHỮ SỐ (TÙY CHỌN) -->
+  <div class="lock-modal-scrim" id="mathLockModal" hidden role="dialog" aria-modal="true" aria-labelledby="mathLockTitle">
+    <div class="lock-modal-box">
+      <h2 id="mathLockTitle">Xác nhận Người lớn</h2>
+      <p class="lock-modal-desc">Chọn kết quả đúng để mở Khu vực Phụ huynh:</p>
+      <div class="math-question" id="mathLockQuestion">3 + 4 = ?</div>
+      <div class="math-options" id="mathLockOptions"></div>
+      <p class="lock-feedback" id="mathLockFeedback" hidden></p>
+      <button type="button" class="secondary-btn full-btn" id="mathLockCancelBtn">Quay lại màn hình bé</button>
+    </div>
+  </div>
 
-      <div class="panel-head-actions">
-        <button type="button" class="head-action-btn" id="toggleCollapseSettingsBtn" aria-expanded="true">Thu gọn</button>
-        <button type="button" class="head-action-btn head-close-btn" id="closeQuickSettingsBtn">Đóng</button>
+  <!-- KHU VỰC PHỤ HUYNH TOÀN MÀN HÌNH (3 TAB PHẲNG TĨNH) -->
+  <section class="parent-overlay" id="parentView" hidden aria-label="Khu vực Phụ huynh">
+    <div class="parent-shell">
+      <header class="parent-header">
+        <h1 class="parent-title">Khu vực Phụ huynh</h1>
+        <button type="button" class="parent-exit-btn" id="parentExitBtn">Về màn hình bé</button>
+      </header>
+
+      <nav class="parent-tabs" role="tablist" aria-label="Các mục quản lý của phụ huynh">
+        <button type="button" class="p-tab-btn is-active" data-parent-tab="cards" role="tab" aria-selected="true">
+          Thẻ từ
+        </button>
+        <button type="button" class="p-tab-btn" data-parent-tab="settings" role="tab" aria-selected="false">
+          Cài đặt bé
+        </button>
+        <button type="button" class="p-tab-btn" data-parent-tab="logs" role="tab" aria-selected="false">
+          Nhật ký
+        </button>
+      </nav>
+
+      <div class="parent-content">
+        <!-- TAB (a): THẺ TỪ -->
+        <div class="parent-tab-panel" id="parentTabCards" role="tabpanel">
+          <div class="cards-toolbar">
+            <div class="filter-bar">
+              <button type="button" class="filter-btn is-active" data-card-filter="tier1">Khởi đầu</button>
+              <button type="button" class="filter-btn" data-card-filter="tier2">Mở rộng</button>
+              <button type="button" class="filter-btn" data-card-filter="custom">Tự tạo</button>
+            </div>
+            <button type="button" class="primary-btn full-btn" id="parentAddCardBtn">+ Thêm thẻ mới</button>
+          </div>
+
+          <p class="notice-banner" id="cardsOverflowNotice" hidden></p>
+          <div class="p-cards-list" id="parentCardsList"></div>
+        </div>
+
+        <!-- TAB (b): CÀI ĐẶT BÉ + SAO LƯU CỤC BỘ -->
+        <div class="parent-tab-panel" id="parentTabSettings" role="tabpanel" hidden>
+          <div class="settings-card">
+            <div class="setting-block">
+              <div class="setting-label">Chế độ giao tiếp của bé</div>
+              <div class="opt-grid opt-2">
+                <button type="button" class="opt-btn" data-setting="viewMode" data-value="grid">Lưới (Grid)</button>
+                <button type="button" class="opt-btn" data-setting="viewMode" data-value="vsd">Cảnh hình ảnh (VSD)</button>
+              </div>
+            </div>
+
+            <div class="setting-block" id="parentGridSection">
+              <div class="setting-label">Mật độ lưới (gồm 2 nút ghim cố định)</div>
+              <div class="opt-grid opt-3">
+                <button type="button" class="opt-btn" data-setting="gridSize" data-value="6">6 nút</button>
+                <button type="button" class="opt-btn" data-setting="gridSize" data-value="9">9 nút</button>
+                <button type="button" class="opt-btn" data-setting="gridSize" data-value="12">12 nút</button>
+              </div>
+            </div>
+
+            <div class="setting-block" id="parentVsdSection" hidden>
+              <div class="setting-label">Chọn cảnh hình ảnh mẫu</div>
+              <div class="opt-grid opt-2" id="parentVsdSceneButtons"></div>
+            </div>
+
+            <div class="setting-block">
+              <div class="setting-label">Cỡ chữ tiếng Việt</div>
+              <div class="opt-grid opt-3">
+                <button type="button" class="opt-btn" data-setting="fontSize" data-value="small">Nhỏ</button>
+                <button type="button" class="opt-btn" data-setting="fontSize" data-value="medium">Vừa</button>
+                <button type="button" class="opt-btn" data-setting="fontSize" data-value="large">Lớn</button>
+              </div>
+            </div>
+
+            <div class="setting-block">
+              <div class="setting-label">Hiển thị mặt chữ</div>
+              <div class="opt-grid opt-3">
+                <button type="button" class="opt-btn" data-setting="textMode" data-value="always">Hiện sẵn</button>
+                <button type="button" class="opt-btn" data-setting="textMode" data-value="ontap">Khi chạm</button>
+                <button type="button" class="opt-btn" data-setting="textMode" data-value="hidden">Ẩn chữ</button>
+              </div>
+            </div>
+
+            <div class="setting-block">
+              <div class="setting-label">Chế độ Giảm kích thích tối đa</div>
+              <div class="opt-grid opt-2">
+                <button type="button" class="opt-btn" data-setting="reducedMotion" data-value="true">Bật (Êm mắt, tĩnh)</button>
+                <button type="button" class="opt-btn" data-setting="reducedMotion" data-value="false">Tắt (Pastel đầy đủ)</button>
+              </div>
+            </div>
+
+            <div class="setting-block">
+              <div class="setting-label">Kiểu mở Khóa trẻ em</div>
+              <div class="opt-grid opt-2">
+                <button type="button" class="opt-btn" data-setting="childLockMode" data-value="hold3s">Nhấn giữ 3 giây</button>
+                <button type="button" class="opt-btn" data-setting="childLockMode" data-value="math">Phép cộng đơn giản</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="settings-card">
+            <h2 class="section-subhead">Sao lưu &amp; Chuyển bảng cục bộ (Offline)</h2>
+            <p class="section-desc">
+              Xuất toàn bộ thẻ, ảnh chụp và giọng ghi âm thành 1 file JSON để gửi sang máy giáo viên qua Zalo/Bluetooth/USB.
+            </p>
+            <div class="opt-grid opt-2">
+              <button type="button" class="primary-btn" id="exportBackupBtn">Xuất bảng (Export)</button>
+              <button type="button" class="secondary-btn" id="importBackupBtn">Nhập bảng (Import)</button>
+            </div>
+            <input type="file" id="importBackupInput" accept=".json,application/json" hidden>
+            <p class="status-banner" id="backupStatusMsg" hidden></p>
+          </div>
+        </div>
+
+        <!-- TAB (c): NHẬT KÝ SỬ DỤNG CƠ BẢN -->
+        <div class="parent-tab-panel" id="parentTabLogs" role="tabpanel" hidden>
+          <div class="logs-summary-grid">
+            <div class="log-stat-box">
+              <div class="log-stat-label">Hôm nay</div>
+              <div class="log-stat-value" id="logsTodayCount">0 lượt</div>
+            </div>
+            <div class="log-stat-box">
+              <div class="log-stat-label">7 ngày gần nhất</div>
+              <div class="log-stat-value" id="logsWeekCount">0 lượt</div>
+            </div>
+          </div>
+
+          <div class="settings-card">
+            <h2 class="section-subhead">Top 5 thẻ bé bấm nhiều nhất</h2>
+            <div class="logs-top-list" id="logsTopList"></div>
+          </div>
+
+          <div class="settings-card">
+            <div class="logs-head-row">
+              <h2 class="section-subhead">15 lượt bấm gần nhất</h2>
+              <button type="button" class="danger-outline-btn" id="clearLogsBtn">Xóa nhật ký</button>
+            </div>
+            <div class="logs-recent-list" id="logsRecentList"></div>
+          </div>
+        </div>
       </div>
     </div>
+  </section>
 
-    <div class="panel-body" id="quickSettingsBody">
-      <div class="setting-block">
-        <div class="setting-label">Chế độ hiển thị</div>
-        <div class="opt-grid opt-2">
-          <button type="button" class="opt-btn" data-setting="viewMode" data-value="grid">Lưới (Grid)</button>
-          <button type="button" class="opt-btn" data-setting="viewMode" data-value="vsd">Cảnh hình ảnh (VSD)</button>
+  <!-- TRÌNH CHỈNH SỬA THẺ 1 MÀN HÌNH (LUỒNG A & LUỒNG B) -->
+  <section class="editor-overlay" id="cardEditorModal" hidden role="dialog" aria-modal="true" aria-labelledby="editorTitle">
+    <div class="editor-shell">
+      <header class="editor-header">
+        <h2 id="editorTitle">Sửa thẻ</h2>
+        <button type="button" class="secondary-btn" id="editorCloseBtn">Đóng</button>
+      </header>
+
+      <div class="editor-body">
+        <!-- Khu vực 1: Ảnh xem trước lớn + nút Chụp / Chọn ảnh -->
+        <div class="editor-block">
+          <div class="editor-preview-box">
+            <img id="editorPreviewImg" class="editor-preview-img" alt="Ảnh xem trước của thẻ" hidden>
+            <span id="editorPreviewEmpty" class="editor-preview-empty">Chưa có ảnh</span>
+          </div>
+          <p class="editor-meta" id="editorImageMeta"></p>
+          <button type="button" class="editor-big-btn" id="editorPickImageBtn">Chụp / Chọn ảnh</button>
+          <input type="file" id="editorImageInput" accept="image/*" hidden>
+        </div>
+
+        <!-- Khu vực 2: Thu giọng người thân (<= 5s) + Nghe thử -->
+        <div class="editor-block">
+          <div class="editor-audio-row">
+            <button type="button" class="editor-big-btn editor-rec-btn" id="editorRecordBtn">Thu giọng người thân</button>
+            <button type="button" class="secondary-btn editor-play-btn" id="editorPlayTestBtn">Nghe thử</button>
+          </div>
+          <p class="editor-meta" id="editorAudioStatus"></p>
+          <p class="editor-error" id="editorErrorBox" hidden></p>
+        </div>
+
+        <!-- Khu vực 3 (Tùy chọn): Nhãn chữ & Nhóm màu -->
+        <div class="editor-block editor-optional">
+          <div class="setting-label">Tùy chọn thêm (không bắt buộc gõ chữ)</div>
+          <label class="input-label" for="editorTextInput">Nhãn chữ hiển thị dưới thẻ</label>
+          <input
+            type="text"
+            id="editorTextInput"
+            class="text-input"
+            maxlength="40"
+            placeholder="Có thể để trống nếu chỉ dùng Ảnh + Giọng nói"
+            autocomplete="off"
+          >
+
+          <div class="input-label" style="margin-top: 10px;">Nhóm màu pastel</div>
+          <div class="cat-pick-grid" id="editorCategoryGrid"></div>
+        </div>
+
+        <!-- Khu vực 4: Khôi phục mặc định hoặc Xóa thẻ tự tạo -->
+        <div class="editor-secondary-actions">
+          <button type="button" class="secondary-btn full-btn" id="editorResetDefaultBtn" hidden>
+            Khôi phục ảnh &amp; giọng mặc định
+          </button>
+          <button type="button" class="danger-outline-btn full-btn" id="editorDeleteCustomBtn" hidden>
+            Xóa thẻ tự tạo
+          </button>
         </div>
       </div>
 
-      <div class="setting-block" id="settingGridSection">
-        <div class="setting-label">Mật độ lưới (gồm 2 nút ghim cố định)</div>
-        <div class="opt-grid opt-3">
-          <button type="button" class="opt-btn" data-setting="gridSize" data-value="6">6 nút</button>
-          <button type="button" class="opt-btn" data-setting="gridSize" data-value="9">9 nút</button>
-          <button type="button" class="opt-btn" data-setting="gridSize" data-value="12">12 nút</button>
-        </div>
-      </div>
-
-      <div class="setting-block" id="settingVsdSection" hidden>
-        <div class="setting-label">Chọn cảnh hình ảnh mẫu</div>
-        <div class="opt-grid opt-2" id="vsdSceneButtons"></div>
-      </div>
-
-      <div class="setting-block">
-        <div class="setting-label">Cỡ chữ tiếng Việt</div>
-        <div class="opt-grid opt-3">
-          <button type="button" class="opt-btn" data-setting="fontSize" data-value="small">Nhỏ</button>
-          <button type="button" class="opt-btn" data-setting="fontSize" data-value="medium">Vừa</button>
-          <button type="button" class="opt-btn" data-setting="fontSize" data-value="large">Lớn</button>
-        </div>
-      </div>
-
-      <div class="setting-block">
-        <div class="setting-label">Hiển thị mặt chữ</div>
-        <div class="opt-grid opt-3">
-          <button type="button" class="opt-btn" data-setting="textMode" data-value="always">Hiện sẵn</button>
-          <button type="button" class="opt-btn" data-setting="textMode" data-value="ontap">Khi chạm</button>
-          <button type="button" class="opt-btn" data-setting="textMode" data-value="hidden">Ẩn chữ</button>
-        </div>
-      </div>
-
-      <div class="setting-block">
-        <div class="setting-label">Chế độ Giảm kích thích tối đa</div>
-        <div class="opt-grid opt-2">
-          <button type="button" class="opt-btn" data-setting="reducedMotion" data-value="true">Bật (Êm mắt, tĩnh)</button>
-          <button type="button" class="opt-btn" data-setting="reducedMotion" data-value="false">Tắt (Pastel đầy đủ)</button>
-        </div>
-      </div>
-
-      <p class="modal-note">
-        Kéo thanh tiêu đề để di chuyển; bấm <strong>Thu gọn</strong> để xem &amp; thử chạm màn hình trẻ phía sau. Mọi thay đổi tự lưu vào IndexedDB.
-      </p>
+      <footer class="editor-footer">
+        <p class="editor-save-hint" id="editorSaveHint" hidden></p>
+        <button type="button" class="editor-save-btn" id="editorSaveBtn">Lưu thẻ</button>
+      </footer>
     </div>
-  </aside>
+  </section>
 
   <script type="module" src="/src/main.js"></script>
 </body>

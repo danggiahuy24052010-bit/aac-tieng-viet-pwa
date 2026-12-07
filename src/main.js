@@ -15,16 +15,19 @@ import {
   highlightVsdReadout,
   clearVsdReadoutHighlight
 } from './ui/vsdView.js';
-import { initQuickSettings } from './ui/quickSettings.js';
+import { initChildLock } from './ui/childLock.js';
+import { createParentView } from './ui/parentView.js';
 
 const TAP_LOCK_MS = 600;
 const MIN_HIGHLIGHT_MS = 650;
+const PINNED_EMERGENCY_IDS = new Set(['emg_dau', 'emg_giup_con']);
 
 const appShellEl = document.getElementById('appShell');
 const speechStripEl = document.getElementById('speechStrip');
 const speechTextEl = document.getElementById('speechText');
 const childLockBtnEl = document.getElementById('childLockBtn');
 const lockProgressEl = document.getElementById('lockProgress');
+const mathLockModalEl = document.getElementById('mathLockModal');
 const childStageEl = document.getElementById('childStage');
 const pinnedRowEl = document.getElementById('pinnedRow');
 const gridBoardEl = document.getElementById('gridBoard');
@@ -40,8 +43,8 @@ const vsdElements = {
   readoutSubEl: document.getElementById('vsdReadoutSub')
 };
 
-const quickSettingsModalEl = document.getElementById('quickSettingsModal');
-const closeQuickSettingsBtnEl = document.getElementById('closeQuickSettingsBtn');
+const parentViewEl = document.getElementById('parentView');
+const cardEditorModalEl = document.getElementById('cardEditorModal');
 
 const blobUrlManager = createBlobUrlManager();
 
@@ -67,6 +70,17 @@ function applyProfileClasses(profile) {
   appShellEl.classList.add(`text-${textKey}`);
 
   appShellEl.classList.toggle('is-reduced-motion', Boolean(profile.reducedMotion));
+
+  const isMath = profile.childLockMode === 'math';
+  childLockBtnEl.title = isMath
+    ? 'Chạm để mở khóa bằng phép cộng đơn giản'
+    : 'Nhấn giữ 3 giây để mở Khu vực Phụ huynh';
+  childLockBtnEl.setAttribute(
+    'aria-label',
+    isMath
+      ? 'Khu vực Phụ huynh, chạm để xác nhận phép cộng'
+      : 'Khu vực Phụ huynh, nhấn giữ 3 giây để mở'
+  );
 }
 
 function clearActiveVisuals() {
@@ -83,7 +97,6 @@ function clearActiveVisuals() {
 }
 
 function logCardTapInBackground(profileId, cardId) {
-  // Ghi nền không chặn UI, không gây trễ chạm-ra-tiếng
   db.logs
     .add({
       profileId,
@@ -94,7 +107,6 @@ function logCardTapInBackground(profileId, cardId) {
 }
 
 function handleCardTap(card, triggerEl, { isVsd }) {
-  // Khóa chạm chống spam 600ms (Hard Rule 3.2)
   if (isTapLocked) return;
 
   isTapLocked = true;
@@ -115,7 +127,6 @@ function handleCardTap(card, triggerEl, { isVsd }) {
     text_hex: '#1B4D33'
   };
 
-  // Phản hồi tĩnh ngay lập tức: viền thẻ đậm + tô sáng nền chữ
   activeTriggerEl = triggerEl;
   triggerEl.classList.add('is-active');
 
@@ -123,16 +134,14 @@ function handleCardTap(card, triggerEl, { isVsd }) {
   speechStripEl.style.setProperty('--speak-border', cat.border_hex);
   speechStripEl.style.setProperty('--speak-text', cat.text_hex);
   speechStripEl.classList.add('is-speaking');
-  speechTextEl.textContent = card.spokenText || card.text;
+  speechTextEl.textContent = card.spokenText || card.text || 'Đang phát giọng thu...';
 
   if (currentProfile.viewMode === 'vsd' || isVsd) {
     highlightVsdReadout(vsdElements, card);
   }
 
-  // Ghi log nền vào IndexedDB (không await)
   logCardTapInBackground(currentProfile.id, card.id);
 
-  // Phát âm thanh theo thứ tự ưu tiên 1 -> 2 -> 3
   playCardAudio(card, () => {
     if (tapToken !== activeTapToken) return;
     const elapsed = performance.now() - startedAt;
@@ -148,8 +157,7 @@ function handleCardTap(card, triggerEl, { isVsd }) {
   }).catch(() => {});
 }
 
-function renderScreen() {
-  // Giải phóng toàn bộ Blob URL cũ trước khi render lại DOM (Hard Rule 3.3)
+function renderChildScreen() {
   blobUrlManager.revokeAll();
   clearActiveVisuals();
   applyProfileClasses(currentProfile);
@@ -165,7 +173,6 @@ function renderScreen() {
 
   let activeCards = [];
   if (isVsd) {
-    // Không render thẻ lưới ẩn để giữ DOM phẳng tối giản trên Android 2-3GB
     gridBoardEl.textContent = '';
     activeCards = renderVsdBoard(vsdElements, allCards, currentProfile, {
       onCardTap: handleCardTap
@@ -181,21 +188,71 @@ function renderScreen() {
   preloadCardsAudio([...pinnedCards, ...activeCards]);
 }
 
-const quickSettings = initQuickSettings({
-  lockBtn: childLockBtnEl,
-  lockProgressEl,
-  modalEl: quickSettingsModalEl,
-  closeBtn: closeQuickSettingsBtnEl,
+async function reloadFromDatabase() {
+  const [savedProfile, cards] = await Promise.all([
+    db.profiles.get(DEFAULT_PROFILE.id),
+    db.cards.toArray()
+  ]);
+  currentProfile = normalizeProfile(savedProfile);
+  allCards = cards;
+}
+
+const parentView = createParentView({
+  overlayEl: parentViewEl,
+  editorModalEl: cardEditorModalEl,
+
+  async onToggleCardVisible(cardId, nextVisible) {
+    if (PINNED_EMERGENCY_IDS.has(cardId)) return;
+    await db.cards.update(cardId, { visible: Boolean(nextVisible) });
+    await reloadFromDatabase();
+    parentView.syncData(allCards, currentProfile);
+    renderChildScreen();
+  },
+
+  async onSaveCard(cardToSave, mode) {
+    await db.cards.put(cardToSave);
+    await reloadFromDatabase();
+    parentView.syncData(allCards, currentProfile, {
+      switchToFilter: mode === 'create' ? 'custom' : undefined
+    });
+    renderChildScreen();
+  },
+
+  async onDeleteCard(cardId) {
+    if (PINNED_EMERGENCY_IDS.has(cardId)) return;
+    const target = allCards.find((c) => c.id === cardId);
+    if (!target || !target.isCustom) return;
+    await db.cards.delete(cardId);
+    await reloadFromDatabase();
+    parentView.syncData(allCards, currentProfile);
+    renderChildScreen();
+  },
+
   async onUpdateProfile(patch) {
     currentProfile = normalizeProfile({ ...currentProfile, ...patch });
-    quickSettings.sync(currentProfile);
-    renderScreen();
+    await db.profiles.put({ ...currentProfile });
+    parentView.syncData(allCards, currentProfile);
+    renderChildScreen();
+  },
 
-    try {
-      await db.profiles.put({ ...currentProfile });
-    } catch (_err) {
-      // Giữ trạng thái hiện tại trên giao diện nếu lưu nền gặp lỗi nhất thời
-    }
+  async onBackupImported() {
+    await reloadFromDatabase();
+    parentView.syncData(allCards, currentProfile);
+    renderChildScreen();
+  },
+
+  onClose() {
+    renderChildScreen();
+  }
+});
+
+initChildLock({
+  lockBtn: childLockBtnEl,
+  lockProgressEl,
+  mathModalEl: mathLockModalEl,
+  getLockMode: () => currentProfile.childLockMode || 'hold3s',
+  onUnlock() {
+    parentView.open(allCards, currentProfile);
   }
 });
 
@@ -204,16 +261,8 @@ async function bootstrap() {
 
   try {
     await seedDatabase();
-    const [savedProfile, cards] = await Promise.all([
-      db.profiles.get(DEFAULT_PROFILE.id),
-      db.cards.toArray()
-    ]);
-
-    currentProfile = normalizeProfile(savedProfile);
-    allCards = cards;
-
-    quickSettings.sync(currentProfile);
-    renderScreen();
+    await reloadFromDatabase();
+    renderChildScreen();
   } catch (err) {
     speechTextEl.textContent = `Không thể nạp dữ liệu cục bộ: ${
       err instanceof Error ? err.message : String(err)
@@ -222,6 +271,7 @@ async function bootstrap() {
 }
 
 function cleanupResources() {
+  parentView.cleanup();
   stopAudio();
   blobUrlManager.revokeAll();
 }

@@ -15,18 +15,25 @@ function applyCategoryColors(el, categoryId) {
 }
 
 function createCardButton(card, { isPinned, blobUrlManager, onCardTap }) {
+  const trimmedText = (card.text || '').trim();
+  const hasLabel = trimmedText.length > 0;
+
   const btn = document.createElement('button');
   btn.type = 'button';
-  btn.className = isPinned ? 'aac-card is-pinned' : 'aac-card';
+  btn.className = isPinned
+    ? 'aac-card is-pinned'
+    : hasLabel
+      ? 'aac-card'
+      : 'aac-card is-textless';
   btn.dataset.cardId = card.id;
-  btn.setAttribute('aria-label', card.text);
+  btn.setAttribute('aria-label', hasLabel ? trimmedText : 'Thẻ tự tạo');
   applyCategoryColors(btn, card.category);
 
   const media = document.createElement('span');
   media.className = 'card-media';
 
   const img = document.createElement('img');
-  img.alt = card.text;
+  img.alt = hasLabel ? trimmedText : 'Thẻ tự tạo';
   img.draggable = false;
   img.decoding = 'async';
 
@@ -45,13 +52,14 @@ function createCardButton(card, { isPinned, blobUrlManager, onCardTap }) {
   }
 
   media.appendChild(img);
-
-  const label = document.createElement('span');
-  label.className = 'card-label';
-  label.textContent = card.text;
-
   btn.appendChild(media);
-  btn.appendChild(label);
+
+  if (hasLabel || isPinned) {
+    const label = document.createElement('span');
+    label.className = 'card-label';
+    label.textContent = trimmedText;
+    btn.appendChild(label);
+  }
 
   btn.addEventListener('click', () => {
     onCardTap(card, btn, { isVsd: false });

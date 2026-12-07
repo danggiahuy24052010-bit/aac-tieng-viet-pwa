@@ -9,7 +9,8 @@ export const DEFAULT_PROFILE = Object.freeze({
   textMode: 'always',
   reducedMotion: false,
   viewMode: 'grid',
-  activeVsdScene: 'ban_an'
+  activeVsdScene: 'ban_an',
+  childLockMode: 'hold3s'
 });
 
 /**
