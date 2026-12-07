@@ -1,8 +1,10 @@
 /**
  * Bộ phát âm AAC ưu tiên 3 tầng (Offline-first, độ trễ thấp, chống chồng âm):
- * 1. audioBlob lưu trong IndexedDB (ưu tiên cao nhất — giọng người thân)
- * 2. File âm thanh cục bộ đóng gói sẵn (card.audioUrl) nếu tồn tại & hợp lệ
- * 3. Dự phòng tạm bằng Web Speech API (giọng vi-VN), an toàn tuyệt đối khi offline
+ * 1. audioBlob lưu trong IndexedDB (ưu tiên cao nhất — giọng người thân tự thu)
+ * 2. File âm thanh cục bộ tại /assets/audio/${card.id}.mp3 (tương thích cả dữ liệu cũ
+ *    khi card.audioUrl trống hoặc khác định dạng; kiểm tra content-type: audio/* và
+ *    lưu đệm trạng thái tồn tại để thẻ Tier 2 chuyển nhanh sang Tầng 3)
+ * 3. Dự phòng bằng Web Speech API (giọng vi-VN), an toàn tuyệt đối khi offline
  */
 
 const preloadedUrls = new Set();
@@ -55,13 +57,41 @@ function normalizeLocalAudioUrl(rawUrl) {
   return rawUrl.startsWith('/') ? rawUrl : `/${rawUrl}`;
 }
 
+/**
+ * Xác định danh sách URL âm thanh cục bộ cần kiểm tra theo thứ tự ưu tiên:
+ * luôn ưu tiên `/assets/audio/${card.id}.mp3` trước (trừ thẻ tự tạo/bản nháp).
+ */
+function getLocalAudioCandidates(card) {
+  if (!card) return [];
+  const candidates = [];
+
+  const canHaveBundledMp3 =
+    typeof card.id === 'string' &&
+    card.id.length > 0 &&
+    !card.isCustom &&
+    card.id !== 'draft_preview' &&
+    !card.id.startsWith('custom_');
+
+  if (canHaveBundledMp3) {
+    candidates.push(`/assets/audio/${card.id}.mp3`);
+  }
+
+  const normalizedCustomUrl = normalizeLocalAudioUrl(card.audioUrl);
+  if (normalizedCustomUrl && !candidates.includes(normalizedCustomUrl)) {
+    candidates.push(normalizedCustomUrl);
+  }
+
+  return candidates;
+}
+
 async function checkLocalAudioExists(url) {
   if (!url) return false;
   if (preloadedUrls.has(url)) return true;
   if (missingAudioUrls.has(url)) return false;
 
   try {
-    const res = await fetch(url, { method: 'HEAD', cache: 'force-cache' });
+    // Dùng GET (cache: 'force-cache') để khớp trực tiếp với Workbox precache khi bật Chế độ máy bay
+    const res = await fetch(url, { method: 'GET', cache: 'force-cache' });
     const contentType = (res.headers.get('content-type') || '').toLowerCase();
     // Tránh nhầm trang fallback index.html (text/html) với file âm thanh thật
     if (res.ok && contentType.startsWith('audio/')) {
@@ -77,16 +107,18 @@ async function checkLocalAudioExists(url) {
 }
 
 /**
- * Kiểm tra/preload nhẹ danh sách URL âm thanh cục bộ của các thẻ đang hiển thị
- * để khi trẻ chạm sẽ phản hồi tức thì (<150ms) và không bị chờ 404.
+ * Kiểm tra & nạp đệm sẵn file âm thanh cục bộ cho các thẻ đang hiển thị
+ * để khi trẻ chạm sẽ phản hồi tức thì (<150ms) và thẻ Tier 2 không bị khựng.
  */
 export function preloadCardsAudio(cards) {
   if (!Array.isArray(cards)) return;
   cards.forEach((card) => {
-    if (!card || card.audioBlob instanceof Blob || !card.audioUrl) return;
-    const url = normalizeLocalAudioUrl(card.audioUrl);
-    if (!url || preloadedUrls.has(url) || missingAudioUrls.has(url)) return;
-    checkLocalAudioExists(url).catch(() => {});
+    if (!card || (card.audioBlob instanceof Blob && card.audioBlob.size > 0)) return;
+    const candidates = getLocalAudioCandidates(card);
+    candidates.forEach((url) => {
+      if (!url || preloadedUrls.has(url) || missingAudioUrls.has(url)) return;
+      checkLocalAudioExists(url).catch(() => {});
+    });
   });
 }
 
@@ -181,16 +213,17 @@ export async function playCardAudio(card, onEnd) {
     return 'tts';
   }
 
-  // 1. Ưu tiên audioBlob lưu trong IndexedDB
+  // 1. Ưu tiên audioBlob lưu trong IndexedDB (giọng người thân tự thu)
   if (card.audioBlob instanceof Blob && card.audioBlob.size > 0) {
     const objectUrl = URL.createObjectURL(card.audioBlob);
     const played = await playAudioElement(objectUrl, true, onEnd);
     if (played) return 'blob';
   }
 
-  // 2. File âm thanh cục bộ đóng gói sẵn nếu tồn tại
-  const localUrl = normalizeLocalAudioUrl(card.audioUrl);
-  if (localUrl && !missingAudioUrls.has(localUrl)) {
+  // 2. File âm thanh cục bộ tại /assets/audio/${card.id}.mp3 (hoặc card.audioUrl)
+  const localCandidates = getLocalAudioCandidates(card);
+  for (const localUrl of localCandidates) {
+    if (!localUrl || missingAudioUrls.has(localUrl)) continue;
     const exists = preloadedUrls.has(localUrl) ? true : await checkLocalAudioExists(localUrl);
     if (exists) {
       const played = await playAudioElement(localUrl, false, onEnd);
@@ -199,7 +232,7 @@ export async function playCardAudio(card, onEnd) {
     }
   }
 
-  // 3. Dự phòng tạm bằng Web Speech API (vi-VN), an toàn khi offline
+  // 3. Dự phòng bằng Web Speech API (vi-VN), an toàn khi offline
   const phrase = card.spokenText || card.text || '';
   speakWithWebSpeechFallback(phrase, onEnd);
   return 'tts';

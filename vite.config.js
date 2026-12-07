@@ -33,7 +33,7 @@ export default defineConfig({
         ]
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,png,svg,webp,jpg,mp3,webm}'],
+        globPatterns: ['**/*.{js,css,html,ico,png,svg,webp,jpg,mp3,webm}'],
         navigateFallback: '/index.html',
         cleanupOutdatedCaches: true,
         clientsClaim: true,
